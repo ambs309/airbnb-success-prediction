@@ -1,0 +1,49 @@
+# Local Python environments and generated files
+/.venv/
+/venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+/.coverage
+/.coverage.*
+/htmlcov/
+/build/
+/dist/
+*.egg-info/
+
+# Notebook and editor state
+.ipynb_checkpoints/
+/.vscode/
+/.idea/
+*.swp
+*~
+Thumbs.db
+.DS_Store
+
+# Local secrets and credentials
+.env
+.env.*
+!.env.example
+/.aws/
+.netrc
+_netrc
+.pypirc
+credentials.json
+credentials.*.json
+secrets.json
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Original teaching material and local data
+/references/
+/data/
+lisbon.csv
+titanic_clean.csv
+
+# Generated results and submission packages
+/results/
+*.zip
