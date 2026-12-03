@@ -87,3 +87,86 @@ The audit took place on 2026-12-02 (Lisbon). Stage A examined the ten candidate 
 | 07 Git and staged content | Verified `git status`, `git branch --show-current`, `git config`, `git remote -v` and `git ls-files`. Explicitly staged the ten approved text files. Inspected their diff and blobs via `git diff --cached --check`, `--stat`, `--name-status` and `git show :<path>`. The initial sandbox write hit the protected index. The permitted retry used a command-scoped trust setting for this repository because the sandbox account created `.git`. |
 
 **Audit verdict — PASS.** All seven pre-commit gates passed. Both Major and all four Minor findings were resolved. The runtime and wheel resolution checks cover Windows x64 with CPython 3.12.10. A separate clean installation was outside this audit. GitHub integration is subject to independent authentication, visibility and history checks after the local commit.
+
+## LEVEL 002 — Dataset Profiling & Experimental Design
+
+- Date: 2026-12-03 (Lisbon)
+- Branch: `feature/level-002-dataset`
+- Decisions: [ADR-002](docs/adr/002-listing-split-and-target.md) and [ADR-003](docs/adr/003-comparative-validation.md)
+- Related model experiments: None
+
+### Scope and academic foundation
+
+The Project Owner and Tech Lead approved progression from LEVEL 001. The feature branch starts at the synchronized `origin/main` commit `9a7dd7c349fc56604c039f378161b476ef776cee`. This level establishes reproducible input loading, partitioning, training labels and structural diagnostics. The assignment pp. 1–3 governs train-only cutoffs, missing ratings and the held-out evaluation. Lecture 4 pp. 20–24, 28–30 and `data_prep.ipynb` cells 15–16 and 24–35 support splitting and fold-local fitting. Lecture 3 pp. 17–27 and `Lecture_3_LogReg_and_Evaluation.ipynb` cells 13–23 and 44–56 support metric interpretation and validation-only decision thresholds.
+
+### Provenance and schema
+
+The professor-supplied `references/lisbon.csv` contains 25,020 records and 90 columns. Its 69,886,974 bytes match the [recorded SHA-256](docs/ACADEMIC_REQUIREMENTS.md#dataset-files). `data/raw/lisbon.csv` is a byte-for-byte local copy. Strict CSV inspection found no malformed widths, missing listing IDs, duplicate listing IDs or exact duplicate records. The observed scrape and calendar-scrape dates span 19–22 September 2026, with a single scrape identifier. The extract contains 9,484 distinct hosts, of which 3,250 have multiple listings covering 18,786 records. The partitions share 1,753 distinct hosts, which is structural evidence of potential dependence across listings.
+
+The CSV carries 15 fields beyond those named in the assignment's data card. The [academic mapping](docs/ACADEMIC_REQUIREMENTS.md#dataset-files) identifies them. The loader preserves nonempty CSV values as nullable strings and interprets empty fields as missing. [The training inventory](docs/training_feature_inventory.csv) documents 90 fields with logical type, missingness, cardinality, category, quality and leakage flags.
+
+### Partition and label evidence
+
+The approved shuffle uses 80% training and 20% test, seed 42, without initial stratification. The initial label is learned after splitting. The returned partitions preserve source row positions and have disjoint listing IDs. Their ordered ID SHA-256 fingerprints were independently reproduced.
+
+| Partition | Rows | SHA-256 |
+| --- | ---: | --- |
+| Training | 20,016 | `992d5b7033bbdd7b03516e0224cd7e382f4f34bc761f47aae9a86863b1ccf623` |
+| Held-out test | 5,004 | `ebc99113852c62fcbc9f87ebf3a2714d92174edc7de2dbcdc89eca96c7bcce3f` |
+
+| Training statistic | Result |
+| --- | ---: |
+| Rating Q3 | 4.91 |
+| Review-count Q2 | 25 |
+| Class 0 | 18,190 (90.88%) |
+| Class 1 | 1,826 (9.12%) |
+| Majority-to-minority ratio | 9.96:1 |
+| Missing ratings | 2,268 |
+| Zero-review listings | 2,268 |
+| Meet the rating criterion | 4,501 |
+| Meet the count criterion | 10,119 |
+| Meet both criteria | 1,826 |
+| Tied at rating cutoff | 279, including 236 positives |
+| Tied at count cutoff | 140, including 27 positives |
+| Tied at both cutoffs | 0 |
+| Positives tied at either cutoff | 263 |
+
+Using strict comparisons for both criteria would exclude those 263 positives. The [notebook](notebooks/airbnb_success.ipynb) presents the class table and bar chart. Training label analysis, including these tie diagnostics, uses the training partition only.
+
+### Training feature quality and planned evaluation
+
+The inventory found 12 entirely missing columns, three columns constant among observed values and three high-cardinality categorical fields using a heuristic of at least 50 distinct observed values. The numeric `bathrooms` field is empty and `bathrooms_text` carries information. `price` uses a currency symbol and is missing for 2,339 training listings. Both host rate fields are entirely missing, so training provides no evidence of the percent representation. The `minimum_nights` and `minimum_minimum_nights` pair and the `maximum_nights` and `maximum_maximum_nights` pair are exactly equal in training. Each flag calls for inspection before any feature decision.
+
+The two target columns are prohibited predictors. Review scores, counts, dates and rate proxies, status, availability and estimated revenue or occupancy require a provenance and prediction-time review. Raw identifiers, URLs and free text present privacy or memorization concerns. The feature boundary remains provisional. The main validation design uses fixed outer-training labels in a planned five-fold stratified comparison. The cutoffs include inner validation outcomes. Fold-local cutoff estimation is a proposed sensitivity check and changes the label definition across folds. Positive-class F1 remains provisional, with the [planned complementary metrics](docs/RESEARCH.md#planned-validation-and-evaluation).
+
+### Implementation and validation
+
+- Added the three data modules, three synthetic test files, the initial study notebook, two decision records and the aggregate feature inventory. Updated the project guide, development contract, architecture, research and academic documentation, experiment index and this history.
+- Ran `python -m pytest -q` in `.venv`: **51 passed**, with no test warnings reported. The synthetic held-out mutation regression reruns the split and verifies unchanged training thresholds. Both Ruff lint and format checks passed for all seven code and notebook files after correcting the initial notebook formatting finding. `pip check` reported no broken requirements.
+- Executed all six notebook code cells through `nbclient` with temporary runtime directories, once from the repository root and once from `notebooks/`, each with a fresh kernel. Both runs rendered the class chart and displayed the full aggregate inventory. Jupyter reported the Windows Proactor selector fallback and a warning about unencrypted local kernel TCP. Outputs stayed in memory. The notebook file remained unchanged.
+- Recomputed split membership and ordered fingerprints, the training quantiles and diagnostic counts. Recreated the training inventory and compared all 90 rows byte for byte with the published CSV. Rechecked the runtime and original Lisbon checksums.
+
+### Pre-commit technical audit
+
+| Quality gate | Evidence |
+| --- | --- |
+| Academic compliance | Revisited the project statement, data dictionary, Lecture 3, Lecture 4 and their teaching notebooks. Verified the target rule, split order and held-out boundary. |
+| Scientific integrity | Reviewed the training-only code paths and the fixed threshold reuse test on synthetic unseen rows. The real held-out partition is used only for structural verification. |
+| Software engineering | Reviewed the data loader, column inventory and target components independently. The modules use explicit paths and release checks cover syntactic and data boundary cases. |
+| Reproducibility | Verified the assigned dataset and runtime copy, seed, partition disjointness, ordered fingerprints and exact aggregate CSV reproduction in the existing environment. |
+| Automated validation | The 51 tests, Ruff lint and formatting and both fresh-kernel runs passed. |
+| Documentation | Checked methodology and publication wording against the code, output behavior and assigned scope. Ran a local Markdown link and anchor check. |
+| Security and publication | Compared all original reference SHA-256 values with LEVEL 001 and reviewed the intended publication paths. The only CSV in scope contains per-column aggregates and static assessment text. The notebook contains no saved notebook outputs, and original data, references and the environment remain ignored. |
+
+| Finding | Severity | Resolution |
+| --- | --- | --- |
+| DATA-01 | Major | Integer ID aliases such as leading-zero variants could cross partitions under exact-text equality. Compare canonical integer IDs for duplicate detection while preserving original text for output and fingerprints. Added a synthetic regression and verified the dataset split is unchanged. |
+| DATA-02 | Major | Binary floating-point conversion could round a noninteger count before validation. Check whole-count semantics against exact decimal source text. Added regressions for precision and underflow cases and verified the reported target is unchanged. |
+| NB-01 | Minor | Corrected a root-detection edge case when the checkout itself is named `notebooks`, and applied Ruff formatting. Both kernel working directory checks passed. |
+| DOC-01 | Minor | Reconciled held-out wording and updated the obsolete research heading reference. Verified the documentation links. |
+| DESIGN-01 | Informational | The listing split permits host overlap. Fixed labels also allow inner validation outcomes to contribute to the outer cutoffs. The ADRs record these limitations and the proposed fold-local sensitivity check. |
+| SUBMISSION-01 | Informational | Confirm that the grading environment can provide the `src/` modules alongside the notebook and has access to the assigned CSV. |
+
+**Audit verdict — PASS WITH NON-BLOCKING FINDINGS.** The seven gates passed. Both Major findings and the two Minor findings were resolved. An explicit staging audit verified the 17 changed paths and all 20 index blobs, `git diff --cached --check`, 59 documentation links and anchors, the empty notebook outputs, and the 90-row aggregate inventory. All 15 originals match the LEVEL 001 fingerprints and both Lisbon copies remain ignored. The informational limitations above remain relevant for review.
+
+Potential LEVEL 003 scope is training-only numerical distribution and outlier diagnostics, plus a reviewed feature boundary based on prediction-time availability. Preserve the outer partitions and cutoffs for the later comparisons.

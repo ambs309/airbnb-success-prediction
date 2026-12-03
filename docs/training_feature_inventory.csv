@@ -1,0 +1,91 @@
+column,storage_dtype,logical_type,missing_count,missing_pct,unique_count,semantic_category,quality_issues,leakage_concern,investigation_status
+id,string,identifier,0,0.0000,20016,identifiers,,"May identify a listing, host, or scrape",review_privacy_and_dependency
+listing_url,string,identifier,0,0.0000,20016,identifiers,,"May identify a listing, host, or scrape",review_privacy_and_dependency
+scrape_id,string,identifier,0,0.0000,1,metadata,constant among nonmissing values,"May identify a listing, host, or scrape",review_privacy_and_dependency
+last_scraped,string,iso_date_text,0,0.0000,4,temporal,review semantic overlap with calendar_last_scraped,Availability at prediction time requires verification,review_snapshot_timing
+source,string,category,17744,88.6491,1,metadata,constant among nonmissing values,Availability at prediction time requires verification,review_snapshot_timing
+name,string,text,0,0.0000,19488,free_text,,May contain identifying information or references to listing outcomes,review_privacy
+description,string,text,7,0.0350,17101,free_text,,May contain identifying information or references to listing outcomes,review_privacy
+neighborhood_overview,string,undetermined,20016,100.0000,0,free_text,all values missing,May contain identifying information or references to listing outcomes,review_privacy
+picture_url,string,identifier,3,0.0150,19798,identifiers,,"May identify a listing, host, or scrape",review_privacy_and_dependency
+host_id,string,identifier,0,0.0000,8133,identifiers,review semantic overlap with host_profile_id,"May identify a listing, host, or scrape",review_privacy_and_dependency
+host_url,string,identifier,0,0.0000,8133,identifiers,review semantic overlap with host_profile_url,"May identify a listing, host, or scrape",review_privacy_and_dependency
+host_profile_id,string,identifier,0,0.0000,8133,identifiers,review semantic overlap with host_id,"May identify a listing, host, or scrape",review_privacy_and_dependency
+host_profile_url,string,identifier,0,0.0000,8133,identifiers,review semantic overlap with host_url,"May identify a listing, host, or scrape",review_privacy_and_dependency
+host_name,string,text,0,0.0000,3604,free_text,,May contain identifying information or references to listing outcomes,review_privacy
+host_since,string,undetermined,20016,100.0000,0,temporal,all values missing,Availability at prediction time requires verification,review_snapshot_timing
+hosts_time_as_user_years,string,integer,0,0.0000,18,host_characteristics,numeric values stored as text | review semantic overlap with hosts_time_as_user_months,Availability at prediction time requires verification,review_snapshot_timing
+hosts_time_as_user_months,string,integer,0,0.0000,12,host_characteristics,numeric values stored as text | review semantic overlap with hosts_time_as_user_years,Availability at prediction time requires verification,review_snapshot_timing
+hosts_time_as_host_years,string,integer,0,0.0000,16,host_characteristics,numeric values stored as text | review semantic overlap with hosts_time_as_host_months,Availability at prediction time requires verification,review_snapshot_timing
+hosts_time_as_host_months,string,integer,0,0.0000,12,host_characteristics,numeric values stored as text | review semantic overlap with hosts_time_as_host_years,Availability at prediction time requires verification,review_snapshot_timing
+host_location,string,category,6155,30.7504,531,host_characteristics,high-cardinality category,May contain identifying information or references to listing outcomes,review_privacy
+host_about,string,text,8837,44.1497,3653,free_text,,May contain identifying information or references to listing outcomes,review_privacy
+host_response_time,string,undetermined,20016,100.0000,0,host_characteristics,all values missing,Availability at prediction time requires verification,review_snapshot_timing
+host_response_rate,string,undetermined,20016,100.0000,0,host_characteristics,all values missing,Availability at prediction time requires verification,review_snapshot_timing
+host_acceptance_rate,string,undetermined,20016,100.0000,0,host_characteristics,all values missing,Availability at prediction time requires verification,review_snapshot_timing
+host_is_superhost,string,boolean,0,0.0000,2,host_characteristics,Boolean encoding t/f,Host status may reflect prior ratings and activity,review_outcome_provenance
+host_thumbnail_url,string,undetermined,20016,100.0000,0,identifiers,all values missing,"May identify a listing, host, or scrape",review_privacy_and_dependency
+host_picture_url,string,identifier,0,0.0000,7909,identifiers,,"May identify a listing, host, or scrape",review_privacy_and_dependency
+host_neighbourhood,string,undetermined,20016,100.0000,0,host_characteristics,all values missing,May contain identifying information or references to listing outcomes,review_privacy
+host_listings_count,string,integer,0,0.0000,122,host_characteristics,numeric values stored as text | review semantic overlap with host_total_listings_count | review semantic overlap with calculated_host_listings_count,Availability at prediction time requires verification,review_snapshot_timing
+host_total_listings_count,string,undetermined,20016,100.0000,0,host_characteristics,all values missing | review semantic overlap with host_listings_count,Availability at prediction time requires verification,review_snapshot_timing
+host_verifications,string,text,0,0.0000,1,host_characteristics,constant among nonmissing values,Availability at prediction time requires verification,review_snapshot_timing
+host_has_profile_pic,string,boolean,0,0.0000,2,host_characteristics,Boolean encoding t/f,Availability at prediction time requires verification,review_snapshot_timing
+host_identity_verified,string,boolean,0,0.0000,2,host_characteristics,Boolean encoding t/f,Availability at prediction time requires verification,review_snapshot_timing
+neighbourhood,string,undetermined,20016,100.0000,0,geography,all values missing | review semantic overlap with neighbourhood_cleansed,Check provenance and availability at the intended prediction time,review_candidate
+neighbourhood_cleansed,string,category,0,0.0000,128,geography,high-cardinality category | review semantic overlap with neighbourhood,Check provenance and availability at the intended prediction time,review_candidate
+neighbourhood_group_cleansed,string,category,0,0.0000,16,geography,,Check provenance and availability at the intended prediction time,review_candidate
+latitude,string,number,0,0.0000,11745,geography,numeric values stored as text,May contain identifying information or references to listing outcomes,review_privacy
+longitude,string,number,0,0.0000,12720,geography,numeric values stored as text,May contain identifying information or references to listing outcomes,review_privacy
+property_type,string,category,0,0.0000,82,property_characteristics,high-cardinality category,Check provenance and availability at the intended prediction time,review_candidate
+room_type,string,category,0,0.0000,4,property_characteristics,,Check provenance and availability at the intended prediction time,review_candidate
+accommodates,string,integer,0,0.0000,16,property_characteristics,numeric values stored as text,Check provenance and availability at the intended prediction time,review_candidate
+bathrooms,string,undetermined,20016,100.0000,0,property_characteristics,all values missing | review semantic overlap with bathrooms_text,Check provenance and availability at the intended prediction time,review_candidate
+bathrooms_text,string,category,11,0.0550,45,property_characteristics,review semantic overlap with bathrooms,Check provenance and availability at the intended prediction time,review_candidate
+bedrooms,string,integer,41,0.2048,19,property_characteristics,numeric values stored as text,Check provenance and availability at the intended prediction time,review_candidate
+beds,string,integer,295,1.4738,29,property_characteristics,numeric values stored as text,Check provenance and availability at the intended prediction time,review_candidate
+amenities,string,list_like_text,0,0.0000,18408,property_characteristics,list-like text representation needs validation,Check provenance and availability at the intended prediction time,review_candidate
+price,string,currency_text,2339,11.6857,5115,pricing,currency symbol stored in text | review semantic overlap with price_quote_price_per_night,Check provenance and availability at the intended prediction time,review_candidate
+price_quote_checkin_date,string,iso_date_text,1866,9.3225,264,pricing,,Availability at prediction time requires verification,review_snapshot_timing
+price_quote_checkout_date,string,iso_date_text,1866,9.3225,301,pricing,,Availability at prediction time requires verification,review_snapshot_timing
+price_quote_total_price,string,number,2347,11.7256,4706,pricing,numeric values stored as text,Availability at prediction time requires verification,review_snapshot_timing
+price_quote_price_per_night,string,number,2347,11.7256,5109,pricing,numeric values stored as text | review semantic overlap with price,Availability at prediction time requires verification,review_snapshot_timing
+price_quote_raw,string,text,1866,9.3225,16781,pricing,,May contain identifying information or references to listing outcomes,review_privacy
+minimum_nights,string,integer,42,0.2098,52,listing_characteristics,numeric values stored as text | exact training match with minimum_minimum_nights,Check provenance and availability at the intended prediction time,review_candidate
+maximum_nights,string,integer,42,0.2098,145,listing_characteristics,numeric values stored as text | exact training match with maximum_maximum_nights,Check provenance and availability at the intended prediction time,review_candidate
+minimum_minimum_nights,string,integer,42,0.2098,52,listing_characteristics,numeric values stored as text | exact training match with minimum_nights,Check provenance and availability at the intended prediction time,review_candidate
+maximum_minimum_nights,string,integer,42,0.2098,63,listing_characteristics,numeric values stored as text,Check provenance and availability at the intended prediction time,review_candidate
+minimum_maximum_nights,string,integer,42,0.2098,143,listing_characteristics,numeric values stored as text,Check provenance and availability at the intended prediction time,review_candidate
+maximum_maximum_nights,string,integer,42,0.2098,145,listing_characteristics,numeric values stored as text | exact training match with maximum_nights,Check provenance and availability at the intended prediction time,review_candidate
+minimum_nights_avg_ntm,string,number,0,0.0000,286,listing_characteristics,numeric values stored as text,Check provenance and availability at the intended prediction time,review_candidate
+maximum_nights_avg_ntm,string,number,0,0.0000,1338,listing_characteristics,numeric values stored as text,Check provenance and availability at the intended prediction time,review_candidate
+calendar_updated,string,undetermined,20016,100.0000,0,temporal,all values missing,Availability at prediction time requires verification,review_snapshot_timing
+has_availability,string,boolean,72,0.3597,2,availability,Boolean encoding t/f,Calendar snapshot may encode reservations and host blocks,review_snapshot_timing
+availability_30,string,integer,0,0.0000,31,availability,numeric values stored as text,Calendar snapshot may encode reservations and host blocks,review_snapshot_timing
+availability_60,string,integer,0,0.0000,61,availability,numeric values stored as text,Calendar snapshot may encode reservations and host blocks,review_snapshot_timing
+availability_90,string,integer,0,0.0000,91,availability,numeric values stored as text,Calendar snapshot may encode reservations and host blocks,review_snapshot_timing
+availability_365,string,integer,0,0.0000,366,availability,numeric values stored as text | review semantic overlap with availability_eoy,Calendar snapshot may encode reservations and host blocks,review_snapshot_timing
+calendar_last_scraped,string,iso_date_text,0,0.0000,4,temporal,review semantic overlap with last_scraped,Availability at prediction time requires verification,review_snapshot_timing
+number_of_reviews,string,integer,0,0.0000,683,review_related,numeric values stored as text,Direct input to the recommendation label,prohibited_predictor
+number_of_reviews_ltm,string,integer,0,0.0000,137,review_related,numeric values stored as text | review semantic overlap with number_of_reviews_ly,Observed reviews may proxy the label,review_outcome_provenance
+number_of_reviews_l30d,string,integer,0,0.0000,22,review_related,numeric values stored as text,Observed reviews may proxy the label,review_outcome_provenance
+availability_eoy,string,integer,0,0.0000,105,availability,numeric values stored as text | review semantic overlap with availability_365,Calendar snapshot may encode reservations and host blocks,review_snapshot_timing
+number_of_reviews_ly,string,integer,0,0.0000,135,review_related,numeric values stored as text | review semantic overlap with number_of_reviews_ltm,Observed reviews may proxy the label,review_outcome_provenance
+estimated_occupancy_l365d,string,integer,0,0.0000,91,outcome_estimates,numeric values stored as text,Estimated listing outcome with unverified inputs,review_outcome_provenance
+estimated_revenue_l365d,string,integer,2339,11.6857,7794,outcome_estimates,numeric values stored as text,Estimated listing outcome with unverified inputs,review_outcome_provenance
+first_review,string,iso_date_text,2268,11.3309,4092,review_related,,Observed reviews may proxy the label,review_outcome_provenance
+last_review,string,iso_date_text,2268,11.3309,1526,review_related,,Observed reviews may proxy the label,review_outcome_provenance
+review_scores_rating,string,number,2268,11.3309,157,review_related,numeric values stored as text,Direct input to the recommendation label,prohibited_predictor
+review_scores_accuracy,string,number,2268,11.3309,155,review_related,numeric values stored as text,Observed reviews may proxy the label,review_outcome_provenance
+review_scores_cleanliness,string,number,2268,11.3309,167,review_related,numeric values stored as text,Observed reviews may proxy the label,review_outcome_provenance
+review_scores_checkin,string,number,2268,11.3309,146,review_related,numeric values stored as text,Observed reviews may proxy the label,review_outcome_provenance
+review_scores_communication,string,number,2268,11.3309,138,review_related,numeric values stored as text,Observed reviews may proxy the label,review_outcome_provenance
+review_scores_location,string,number,2269,11.3359,160,review_related,numeric values stored as text,Observed reviews may proxy the label,review_outcome_provenance
+review_scores_value,string,number,2268,11.3309,166,review_related,numeric values stored as text,Observed reviews may proxy the label,review_outcome_provenance
+license,string,identifier,1367,6.8295,11043,identifiers,,"May identify a listing, host, or scrape",review_privacy_and_dependency
+instant_bookable,string,undetermined,20016,100.0000,0,listing_characteristics,all values missing,Check provenance and availability at the intended prediction time,review_candidate
+calculated_host_listings_count,string,integer,0,0.0000,68,host_characteristics,numeric values stored as text | review semantic overlap with host_listings_count,Availability at prediction time requires verification,review_snapshot_timing
+calculated_host_listings_count_entire_homes,string,integer,0,0.0000,55,host_characteristics,numeric values stored as text,Availability at prediction time requires verification,review_snapshot_timing
+calculated_host_listings_count_private_rooms,string,integer,0,0.0000,38,host_characteristics,numeric values stored as text,Availability at prediction time requires verification,review_snapshot_timing
+calculated_host_listings_count_shared_rooms,string,integer,0,0.0000,8,host_characteristics,numeric values stored as text,Availability at prediction time requires verification,review_snapshot_timing
+reviews_per_month,string,number,2268,11.3309,784,review_related,numeric values stored as text,Observed reviews may proxy the label,review_outcome_provenance
