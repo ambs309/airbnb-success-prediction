@@ -2,7 +2,7 @@
 
 ## Project and roles
 
-Airbnb Listing Success Prediction is a comparative applied machine learning study at Universidade Lusófona for academic year 2026/2027. Bruno Saraiva is the professor. Submission is due 5 December 2026 at 23:59 Lisbon time. Prioritize academic compliance and scientific correctness, then core reproducibility, engineering quality, additional experiments and portfolio presentation in that order. Keep the repository private. Any later public portfolio release depends on authorization and coursework restrictions.
+Airbnb Listing Success Prediction is a comparative applied machine learning study at Universidade Lusófona for academic year 2026/2027. Bruno Saraiva is the professor. Submission is due 5 December 2026 at 23:59 Lisbon time. Prioritize academic compliance and scientific correctness, then core reproducibility, engineering quality, additional experiments and portfolio presentation in that order. Follow the assignment's academic integrity requirements when sharing project work.
 
 - The Project Owner understands, approves and defends the work. The student authors must be able to explain and modify every submitted component.
 - The Tech Lead reviews architecture, research methodology and significant technical decisions.
@@ -12,7 +12,7 @@ The professor's statement governs academic methodology. Use the original local f
 
 ## Academic and leakage rules
 
-- Use the assigned Lisbon listing data for supervised binary classification. Split the raw rows before constructing labels. The initial split strategy requires explicit approval because labels depend on training quartiles. Approve a cross-validation label protocol that explicitly addresses outer-training cutoffs versus cutoffs recalculated within each fold's training data.
+- Use the assigned Lisbon listing data for supervised binary classification. Split the raw rows before constructing labels. [ADR-002](docs/adr/002-listing-split-and-target.md) records the approved outer split. [ADR-003](docs/adr/003-comparative-validation.md) records the fixed outer-training label policy for the planned comparison and the proposed validation settings and sensitivity study.
 - For the final refit and held-out evaluation, compute the rating Q3 and review-count Q2 only on the outer training rows. Use both inclusive comparisons with `review_scores_rating` and `number_of_reviews`. Assign `0` when the rating is missing or either condition fails. Apply the same outer training cutoffs to the held-out test labels. During model selection, construct labels according to the separately approved cross-validation protocol.
 - Keep both target inputs out of the features. Review other review metrics, related missingness indicators, dates, status and estimated outcomes as leakage candidates. Document feature availability, provenance and any exclusion or inclusion decisions.
 - Fit imputers, scalers, encoders, feature selection and any resampling only on the applicable training partition. Refitting learned preprocessing independently in each training fold is required. Resampling is confined to training folds during cross-validation and to the outer training partition for an approved final refit.
@@ -40,7 +40,7 @@ Introduce Pytest, Ruff, dependency checks, executable-notebook validation and li
 
 Keep `main` for stable versions. The initial LEVEL 001 commit is the direct-commit exception. For subsequent work, create a short-lived `feature/*`, `experiment/*` or `fix/*` branch and open a pull request. Merge after successful validation, review and Project Owner approval. Use small Conventional Commits in English with a LEVEL reference, for example `feat(target): implement train-only target calculation` followed by `Refs: LEVEL 003` in the body. Force pushes are prohibited. Introduce automated checks progressively and consider branch protection or rulesets when supported and appropriate for the team.
 
-Preserve global Git identity and controls. Keep the virtual environment, original references, raw data, credentials, notebook checkpoints and generated artifacts out of tracking. Use the local placement instructions in [README.md](README.md). Obtain explicit authorization before creating a remote, pushing, publishing academic materials or performing destructive Git operations. Keep original teaching material and datasets out of commits, including private commits. Keep remote visibility private while academic publication restrictions apply.
+Preserve global Git identity and controls. Keep the virtual environment, original references, raw data, credentials, identifying records, notebook checkpoints and sensitive outputs out of tracking. Use the local placement instructions in [README.md](README.md). Obtain explicit authorization before creating a remote, pushing, publishing academic materials or performing destructive Git operations. Publish only approved project-owned work and aggregate evidence. The professor advises students against sharing project code or reports with others and adjudicates copying cases.
 
 ## Workflow and definition of done
 
