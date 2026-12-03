@@ -12,7 +12,7 @@ The study will compare at least three eligible classification algorithms, assess
 
 ## Project status
 
-LEVEL 003 extends the approved Lisbon split and fixed training labels with training-only exploratory analysis. The notebook covers numerical distributions, outliers, price, missingness and selected relationships. Fresh-kernel execution was verified from the repository root, `notebooks/` and an isolated academic submission layout. The feature assessment records candidate variables and exclusions for review. Model comparisons and held-out evaluation belong to later levels. [Research design](docs/RESEARCH.md)
+LEVEL 004 adds three approved predictor configurations. FS-001 uses structural fields, FS-002 adds bathrooms and amenities for the main study, and FS-003 adds an experimental log-price feature. The notebook estimates the target cutoffs on outer training and verifies the previous values and label fingerprint before generating training-only EDA and feature diagnostics. [Predictor policy](docs/adr/004-predictor-eligibility.md) · [Research design](docs/RESEARCH.md)
 
 ## Local setup
 
@@ -36,7 +36,7 @@ if (-not (Test-Path -LiteralPath 'data/raw/lisbon.csv')) {
 Get-FileHash -Algorithm SHA256 -LiteralPath references/lisbon.csv,data/raw/lisbon.csv
 ```
 
-Launch Jupyter from the project root and open [the study notebook](notebooks/airbnb_success.ipynb) with the `.venv` kernel. The supported kernel working directories are the root and `notebooks/`. The notebook checks the dataset checksum, both partition fingerprints and the training labels before generating tables and figures in `results/level-003/`. Run the synthetic tests and lint checks from the root. [Offline submission layout](docs/ARCHITECTURE.md#academic-packaging)
+Launch Jupyter from the project root and open [the study notebook](notebooks/airbnb_success.ipynb) with the `.venv` kernel. The supported kernel working directories are the root and `notebooks/`. The notebook checks the dataset checksum, partition fingerprints and training labels before writing aggregate diagnostics under `results/`. Run the synthetic tests and lint checks from the root. [Offline submission layout](docs/ARCHITECTURE.md#academic-packaging)
 
 ```powershell
 .\.venv\Scripts\python.exe -m notebook

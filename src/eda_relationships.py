@@ -1,10 +1,10 @@
 """Aggregate training relationships without exposing individual records."""
 
-import json
-
 import numpy as np
 import pandas as pd
 from matplotlib.figure import Figure
+
+from src.parsing import count_amenities, parse_bathrooms
 
 _ROOM_TYPES = {"Entire home/apt", "Private room", "Shared room", "Hotel room"}
 # Selected broad source categories for display. Other values are pooled, including
@@ -79,11 +79,6 @@ _STAY_PAIRS = (
     ("minimum_nights", "minimum_minimum_nights"),
     ("maximum_nights", "maximum_maximum_nights"),
 )
-_BATHROOM_COUNT = (
-    r"(?P<count>[0-9]+(?:\.[0-9]+)?)\s+"
-    r"(?:(?P<privacy>shared|private)\s+)?bath(?:s|rooms?)?"
-)
-_HALF_BATH = r"(?:(?P<privacy>shared|private)\s+)?half[- ]bath"
 _MISSING = "<Missing>"
 _POOLED = "<Other / suppressed>"
 
@@ -113,19 +108,6 @@ def missingness_by_class(training: pd.DataFrame, labels: pd.Series) -> pd.DataFr
     )
 
 
-def _bathroom_parts(text: pd.Series) -> tuple[pd.Series, pd.Series]:
-    normalized = text.astype("string").str.strip().str.casefold()
-    counts = normalized.str.extract(rf"^{_BATHROOM_COUNT}$")
-    halves = normalized.str.extract(rf"^{_HALF_BATH}$")
-    half_matches = normalized.str.fullmatch(_HALF_BATH, na=False)
-    amount = pd.to_numeric(counts["count"], errors="coerce").astype("Float64")
-    amount = amount.mask(half_matches, 0.5)
-    amount = amount.where(np.isfinite(amount))
-    privacy = counts["privacy"].fillna(halves["privacy"]).str.capitalize()
-    privacy = privacy.fillna("Sharing unspecified").where(amount.notna())
-    return amount, privacy
-
-
 def categorical_distributions(
     training: pd.DataFrame, labels: pd.Series, *, min_count: int = 50
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -149,7 +131,7 @@ def categorical_distributions(
         if field in _CATEGORY_LABELS:
             display = raw.where(raw.isin(_CATEGORY_LABELS[field]))
         elif field == "bathrooms_text":
-            _, display = _bathroom_parts(raw)
+            _, display = parse_bathrooms(raw)
         else:
             display = raw.str.strip().str.casefold().map(_BOOLEAN_LABELS)
         display = display.astype("string")
@@ -264,18 +246,6 @@ def price_coverage(training: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     )
 
 
-def _amenity_count(text: str) -> float:
-    try:
-        values = json.loads(text)
-    except (TypeError, ValueError, RecursionError):
-        return np.nan
-    if not isinstance(values, list) or not all(
-        isinstance(value, str) for value in values
-    ):
-        return np.nan
-    return len(values)
-
-
 def structural_diagnostics(training: pd.DataFrame) -> pd.DataFrame:
     """Check feasibility of bathroom, amenities and tenure parsing as aggregates."""
     records = []
@@ -284,7 +254,7 @@ def structural_diagnostics(training: pd.DataFrame) -> pd.DataFrame:
         records.extend((area, measure, value) for measure, value in counts.items())
 
     text = training["bathrooms_text"]
-    amount, privacy = _bathroom_parts(text)
+    amount, privacy = parse_bathrooms(text)
     record(
         "bathrooms",
         numeric_missing_n=int(training["bathrooms"].isna().sum()),
@@ -299,7 +269,7 @@ def structural_diagnostics(training: pd.DataFrame) -> pd.DataFrame:
     )
 
     text = training["amenities"]
-    amenities = text.dropna().map(_amenity_count)
+    amenities = text.dropna().map(count_amenities)
     record(
         "amenities",
         present_n=len(amenities),

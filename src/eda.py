@@ -5,7 +5,7 @@ import pandas as pd
 from matplotlib.figure import Figure
 from matplotlib.ticker import LogLocator, NullFormatter, ScalarFormatter
 
-_PRICE_FORMAT = r"(?:-?\$|\$-)(?:[0-9]+|[1-9][0-9]{0,2}(?:,[0-9]{3})+)\.[0-9]{2}"
+from src.parsing import parse_finite_numbers, parse_price
 
 # Minimum, maximum and whether whole numbers are expected. These checks flag
 # questions for review. In particular, zero prices deserve investigation.
@@ -39,24 +39,6 @@ _DOMAIN_RULES = {
     "price_quote_total_price": (0.01, None, False),
     "price_quote_price_per_night": (0.01, None, False),
 }
-
-
-def _finite_numbers(values: pd.Series) -> pd.Series:
-    numeric = pd.to_numeric(values.astype("string"), errors="coerce").astype("Float64")
-    return numeric.where(np.isfinite(numeric))
-
-
-def parse_price(values: pd.Series) -> pd.Series:
-    """Parse the export's dollar-marked amounts with exactly two decimal places.
-
-    Groups after a thousands comma contain three digits. An optional minus may
-    appear directly before or after the dollar mark. Missing and malformed
-    amounts remain missing in the returned exploratory view. The symbol is an
-    export convention and establishes no transaction currency.
-    """
-    text = values.astype("string")
-    formatted = text.where(text.str.fullmatch(_PRICE_FORMAT, na=False))
-    return _finite_numbers(formatted.str.replace(r"[$,]", "", regex=True))
 
 
 def _numeric_summary(
@@ -133,7 +115,9 @@ def exploratory_numeric(train_df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFr
     for column in _DOMAIN_RULES:
         if column in train_df:
             raw = train_df[column]
-            values = parse_price(raw) if column == "price" else _finite_numbers(raw)
+            values = (
+                parse_price(raw) if column == "price" else parse_finite_numbers(raw)
+            )
             parsed[column] = values
             summaries.append(_numeric_summary(column, raw, values))
     if not parsed:

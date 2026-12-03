@@ -228,3 +228,35 @@ Ruff lint and formatting passed. `pip check` reported no broken requirements. St
 **Audit verdict — PASS.** The staged release audit verified all 15 changes, the 25 text blobs in the Git index, 69 documentation links, the output-free notebook and the 90 provenance entries. The backup retained its SHA-256 and all 22 entries passed archive validation. The backup, raw inputs, academic originals and generated figures and tables remain ignored.
 
 Potential LEVEL 004 scope is to agree the predictor eligibility rules and design fold-local preprocessing for missing data, categorical encoding and heavy-tailed eligible variables after LEVEL 003 is validated and reviewed.
+
+## LEVEL 004 — Feature Engineering & Leakage Prevention
+
+- Date: 2026-12-03 (Lisbon)
+- Branch: `feature/level-004-005-preprocessing`
+- Related decision: [ADR-004](docs/adr/004-predictor-eligibility.md)
+
+### Integration and implementation
+
+Verified PR #2 was open and mergeable at `3ddc900a76624ae75945f684fdbdaff72654b4da` with a clean worktree. Merged as `dac520e6c417b61bbfd6fd86ba43c719bb222fab`, preserving the reviewed commit as its second parent. Fast-forwarded local `main` and created the shared development branch from the verified merge.
+
+The notebook now calls `fit_target_thresholds(train_df)` after splitting. The expected values 4.91 and 25 are regression assertions. Label assignment uses the estimated values, and the original dataset, partition and ordered training-label fingerprints are checked before EDA. The checks preserve 20,016 training rows, 5,004 held-out rows and training class counts of 18,190 and 1,826.
+
+Implemented explicit, immutable allowlists and row-local feature engineering in `src/features.py`. Shared parsers preserve the EDA behavior and are used for bathrooms, amenities and price. Valid zero bedroom and bed counts stay zero. Invalid numeric and unsupported text inputs become missing. A row whose minimum stay exceeds its maximum has both stay values marked missing in the model representation. Original rows and legitimate highs are preserved. No fitting or target input is needed by feature engineering. The [approved policy](docs/adr/004-predictor-eligibility.md) separates leakage, historical outcomes, privacy and conservative provenance exclusions.
+
+### Verified outer-training diagnostics
+
+| Configuration | Raw inputs | Engineered outputs | Numerical | Categorical |
+| --- | ---: | ---: | ---: | ---: |
+| FS-001 · Structural | 8 | 8 | 5 | 3 |
+| FS-002 · Main study | 10 | 11 | 7 | 4 |
+| FS-003 · Price extension | 11 | 12 | 8 | 4 |
+
+All three matrices preserve 20,016 rows and their order. The broad geography contains 16 observed groups. There are 41 missing bedrooms, 295 missing bed counts and 43 missing values in each stay field after flagging one conflicting pair. The bathroom count and sharing fields each have 11 missing values. Sharing is unspecified in 15,482 rows, explicit shared in 2,892 and explicit private in 1,631. Amenities counts are present for all rows. `log_price` has 2,339 missing values and retains the separation between the main study and the price extension. The notebook writes the feature inventory and quality counts under `results/level-004/`.
+
+### Validation and audit
+
+- **102 Pytest cases passed**, including 16 feature tests for exact allowlists, preservation of inputs, domain rules, parser behavior and invariance to changes in the excluded target and proxy columns. Ruff lint and formatting and `pip check` passed.
+- A fresh kernel ran all 11 code cells from the repository root. The 14 LEVEL 003 files matched their previous bytes, including all EDA figures, and the two new tables were generated. Jupyter reported the Windows Proactor selector fallback and a local TCP notice.
+- Verified the dataset, split and training-label invariants and reviewed the predictor boundary against the assignment, provenance inventory and ADR. The notebook retains empty outputs. Generated artifacts, raw inputs, academic originals and local backups stay outside Git.
+
+**LEVEL 004 validation verdict — PASS.** The next level adds fold-safe preparation while preserving these feature inputs and rules.
