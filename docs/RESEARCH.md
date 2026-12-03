@@ -8,7 +8,7 @@ The outcome is the professor's binary recommendation label defined from observed
 
 ## Approved outer split and observed target
 
-The original listings were shuffled and split 80/20 with seed 42, without stratification. The target did not exist before the split. Listing IDs are disjoint, but several hosts have listings on both sides. The design describes generalization to unseen listings from this snapshot with possible host overlap. A study of unseen hosts would require a separately approved grouped design. [ADR-002](adr/002-listing-split-and-target.md)
+The original listings were shuffled and split 80/20 with seed 42, without stratification. The target did not exist before the split. Listing IDs are disjoint and 1,753 hosts have listings on both sides. Host identifiers are prohibited predictors. The design describes generalization to unseen listings in this snapshot. A study of unseen hosts would require a separately approved grouped design. [ADR-002](adr/002-listing-split-and-target.md)
 
 In training, 1,826 of 20,016 listings are positive (9.12%). The rating cutoff is 4.91 and the number-of-reviews cutoff is 25. Class 0 makes up 90.88% of training labels, so overall accuracy can obscure poor detection of class 1. Include unrated listings as required and note that the resulting label combines rating quality with review volume. [LEVEL 002 evidence](../LEVEL.md#level-002--dataset-profiling--experimental-design)
 
@@ -26,10 +26,10 @@ In training, 1,826 of 20,016 listings are positive (9.12%). The rating cutoff is
 
 | Decision | Policy and trade-offs |
 | --- | --- |
-| Inner folds | Propose five shuffled `StratifiedKFold` splits with seed 42 and reuse the exact same partitions for comparable configurations. Fit learned preprocessing and any approved resampling within each fold's training subset. |
+| Inner folds | The planned main comparison uses five shuffled `StratifiedKFold` splits with seed 42 and reuses the same validation partitions. Fit learned preprocessing and any approved resampling within each fold's training subset. |
 | Labels during cross-validation | Use the fixed outer-training cutoffs in the primary comparison. Inner validation observations contributed to those cutoffs, so the definition is consistent across folds and is not estimated independently of inner validation. A proposed sensitivity experiment fits each fold's cutoffs on its training rows and applies them unchanged to validation, which changes the definition between folds. |
-| Feature boundary | Define when predictors would be available. Review related review counts, subscores and dates, superhost status, occupancy and revenue estimates and availability snapshots. Their timing and derivation can compromise the intended interpretation. Approve an auditable feature policy before fitting. |
-| Primary metric | Use positive-class F1 provisionally to balance precision and recall for the rare recommended class. If the use case assigns greater cost to one error, revisit precision or recall and record the reason before optimization. Define score handling for folds with no predicted positives before model selection. |
+| Feature boundary | The preliminary assessment excludes direct inputs, historical review outcomes, occupancy and revenue estimates, Superhost status, identifiers and URLs from the primary study. A reviewed feature policy must establish prediction-time availability before fitting. [All-column assessment](feature_provenance.csv) |
+| Primary metric | The Project Owner approved positive-class F1 to balance precision and recall for the rare recommended class. An always-negative prediction would match 90.88% of training labels while identifying zero positive cases. This is a deduction from class prevalence. Define score handling for folds with no predicted positives before model selection. |
 | Secondary metrics | Report accuracy, precision, recall, balanced accuracy and confusion matrices. Report average precision and ROC-AUC when suitable scores exist, with class prevalence as context for average precision and attention to false positives in the precision–recall view. |
 | Final evaluation | Reserve the held-out partition for evaluating frozen choices once. Use the same outer-training cutoffs when test labels are finally needed. |
 | Baseline and comparisons | Consider a `DummyClassifier` baseline separately from the required taught models. Compare approved imbalance treatments with an untreated baseline before drawing conclusions. |
