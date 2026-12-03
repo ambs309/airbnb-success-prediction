@@ -12,7 +12,7 @@ The study will compare at least three eligible classification algorithms, assess
 
 ## Project status
 
-LEVEL 002 verifies the Lisbon snapshot, implements the approved outer split and constructs the training target. The notebook and the aggregate feature inventory describe the training partition. Model comparisons and held-out evaluation are planned for later levels. [Research design](docs/RESEARCH.md)
+LEVEL 003 extends the approved Lisbon split and fixed training labels with training-only exploratory analysis. The notebook covers numerical distributions, outliers, price, missingness and selected relationships. Fresh-kernel execution was verified from the repository root, `notebooks/` and an isolated academic submission layout. The feature assessment records candidate variables and exclusions for review. Model comparisons and held-out evaluation belong to later levels. [Research design](docs/RESEARCH.md)
 
 ## Local setup
 
@@ -24,7 +24,7 @@ Use Python 3.12. The dependency pins were resolved for CPython 3.12.10 on Window
 .\.venv\Scripts\python.exe -m pip check
 ```
 
-The eight direct dependencies support the notebook, data processing, plotting, classification and development checks. `requirements.txt` lists these separately from the 103 transitive pins for the verified Windows x64 environment. [LEVEL 002 validation record](LEVEL.md#level-002--dataset-profiling--experimental-design)
+The eight direct dependencies support the notebook, data processing, plotting, classification and development checks. `requirements.txt` lists these separately from the 103 transitive pins for the Windows x64 environment. [Validation record](LEVEL.md#level-003--exploratory-data-analysis)
 
 Obtain the assigned Lisbon CSV from the professor. Keep academic originals under `references/` using the [reference inventory](docs/ACADEMIC_REQUIREMENTS.md#reviewed-source-inventory). Create the ignored local runtime copy on a fresh checkout and compare the SHA-256 values with the [recorded checksum](docs/ACADEMIC_REQUIREMENTS.md#dataset-files). Academic materials, raw data and identifying records stay outside Git.
 
@@ -36,7 +36,7 @@ if (-not (Test-Path -LiteralPath 'data/raw/lisbon.csv')) {
 Get-FileHash -Algorithm SHA256 -LiteralPath references/lisbon.csv,data/raw/lisbon.csv
 ```
 
-Launch Jupyter from the project root and open [the study notebook](notebooks/airbnb_success.ipynb) with the `.venv` kernel. The supported kernel working directories are the root and `notebooks/`. The notebook checks the runtime copy's SHA-256 before it runs the analysis. Run the synthetic tests and lint checks from the root.
+Launch Jupyter from the project root and open [the study notebook](notebooks/airbnb_success.ipynb) with the `.venv` kernel. The supported kernel working directories are the root and `notebooks/`. The notebook checks the dataset checksum, both partition fingerprints and the training labels before generating tables and figures in `results/level-003/`. Run the synthetic tests and lint checks from the root. [Offline submission layout](docs/ARCHITECTURE.md#academic-packaging)
 
 ```powershell
 .\.venv\Scripts\python.exe -m notebook
@@ -55,8 +55,9 @@ Launch Jupyter from the project root and open [the study notebook](notebooks/air
 | [`docs/RESEARCH.md`](docs/RESEARCH.md) | Research hypotheses, design questions and limitations |
 | [`docs/EXPERIMENTS.md`](docs/EXPERIMENTS.md) | Experiment index and evidence requirements |
 | [`docs/training_feature_inventory.csv`](docs/training_feature_inventory.csv) | Aggregate inventory of all 90 original variables in training |
+| [`docs/feature_provenance.csv`](docs/feature_provenance.csv) | Prediction-time availability, privacy and provisional recommendations for all 90 variables |
 | [`docs/adr/`](docs/adr/) | Architecture and methodology decision records |
-| `src/` and `tests/` | Reusable loading, split, labeling, profiling and synthetic tests |
+| `src/` and `tests/` | Reusable loading, labeling and exploratory analysis with synthetic tests |
 | [`requirements.txt`](requirements.txt) | Python dependency configuration |
 | `references/` | Private local originals |
 

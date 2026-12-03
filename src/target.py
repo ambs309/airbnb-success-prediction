@@ -9,6 +9,8 @@ import pandas as pd
 
 RATING_COLUMN = "review_scores_rating"
 REVIEWS_COLUMN = "number_of_reviews"
+MIN_RATING = 1
+MAX_RATING = 5
 
 
 @dataclass(frozen=True)
@@ -19,8 +21,11 @@ class TargetThresholds:
     reviews_q2: float
 
     def __post_init__(self) -> None:
-        if not isfinite(self.rating_q3) or self.rating_q3 < 0:
-            raise ValueError("The rating threshold must be finite and nonnegative.")
+        if (
+            not isfinite(self.rating_q3)
+            or not MIN_RATING <= self.rating_q3 <= MAX_RATING
+        ):
+            raise ValueError("The rating threshold must be between 1 and 5 stars.")
         if not isfinite(self.reviews_q2) or self.reviews_q2 < 0:
             raise ValueError(
                 "The review-count threshold must be finite and nonnegative."
@@ -58,6 +63,9 @@ def _target_sources(frame: pd.DataFrame) -> tuple[pd.Series, pd.Series]:
         )
 
     ratings = _read_numeric(frame, RATING_COLUMN)
+    rating_text = frame[RATING_COLUMN].dropna().astype("string")
+    if any(not MIN_RATING <= Decimal(text) <= MAX_RATING for text in rating_text):
+        raise ValueError(f"{RATING_COLUMN} must be between 1 and 5 stars when present.")
     reviews = _read_numeric(frame, REVIEWS_COLUMN)
     count_text = frame[REVIEWS_COLUMN].astype("string")
     if reviews.isna().any() or not all(map(_is_whole_count, count_text)):

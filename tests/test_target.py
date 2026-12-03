@@ -99,6 +99,10 @@ def test_missing_source_columns_are_reported(column: str) -> None:
         ("review_scores_rating", "NaN"),
         ("review_scores_rating", float("inf")),
         ("review_scores_rating", -1),
+        ("review_scores_rating", "0.99"),
+        ("review_scores_rating", "0.999999999999999999"),
+        ("review_scores_rating", 5.01),
+        ("review_scores_rating", "5.000000000000000001"),
         ("review_scores_rating", True),
         ("number_of_reviews", None),
         ("number_of_reviews", "2.5"),
@@ -144,11 +148,22 @@ def test_training_cannot_be_empty() -> None:
 
 
 @pytest.mark.parametrize(
-    "thresholds", [(float("nan"), 2), (4.5, -1), (4.5, float("inf"))]
+    "thresholds",
+    [(float("nan"), 2), (0.99, 2), (5.01, 2), (4.5, -1), (4.5, float("inf"))],
 )
 def test_invalid_fixed_thresholds_are_rejected(thresholds: tuple[float, float]) -> None:
     with pytest.raises(ValueError, match="threshold"):
         TargetThresholds(*thresholds)
+
+
+def test_rating_domain_accepts_both_star_boundaries() -> None:
+    train = pd.DataFrame(
+        {"review_scores_rating": ["1", "5"], "number_of_reviews": [0, 2]}
+    )
+
+    assert fit_target_thresholds(train) == TargetThresholds(4, 1)
+    assert assign_target(train, TargetThresholds(1, 0)).tolist() == [1, 1]
+    assert assign_target(train, TargetThresholds(5, 0)).tolist() == [0, 1]
 
 
 def test_changed_held_out_values_cannot_change_training_thresholds() -> None:

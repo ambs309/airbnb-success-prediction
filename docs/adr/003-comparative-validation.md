@@ -1,12 +1,12 @@
 # ADR-003 — Use a fixed operational label for classifier comparisons
 
 - Date: 2026-12-03 (Lisbon)
-- Status: Primary label policy specified for the planned comparison. Fold configuration and primary metric are provisional.
-- Related history: [LEVEL 002](../../LEVEL.md#level-002--dataset-profiling--experimental-design)
+- Status: Approved primary label policy, five-fold validation design and positive-class F1 for the planned study. The sensitivity comparison is proposed.
+- Related history: [LEVEL 002](../../LEVEL.md#level-002--dataset-profiling--experimental-design) and [LEVEL 003](../../LEVEL.md#level-003--exploratory-data-analysis)
 
 ## Context and decision
 
-Use the outer-training thresholds for labels in the planned primary comparison so all models learn and predict the same operational outcome. Reuse five shuffled stratified folds with seed 42 as the provisional validation design. Fit all learned transformations independently within fold training subsets. Use positive-class F1 provisionally because positive cases account for 9.12% of the training data and precision and recall both matter. Report complementary metrics as described in the [research plan](../RESEARCH.md#planned-validation-and-evaluation).
+Use the outer-training thresholds for labels in the planned primary comparison so all models learn and predict the same operational outcome. Reuse the same five shuffled stratified folds with seed 42. Fit all learned transformations independently within fold training subsets. Use positive-class F1 for model selection because positives account for 9.12% of training labels and the majority/minority ratio is 9.96:1. An always-negative prediction would match 90.88% of training labels while recovering zero positives. Report complementary metrics as described in the [research plan](../RESEARCH.md#planned-validation-and-evaluation).
 
 ## Alternatives and consequences
 

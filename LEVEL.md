@@ -170,3 +170,61 @@ The two target columns are prohibited predictors. Review scores, counts, dates a
 **Audit verdict — PASS WITH NON-BLOCKING FINDINGS.** The seven gates passed. Both Major findings and the two Minor findings were resolved. An explicit staging audit verified the 17 changed paths and all 20 index blobs, `git diff --cached --check`, 59 documentation links and anchors, the empty notebook outputs, and the 90-row aggregate inventory. All 15 originals match the LEVEL 001 fingerprints and both Lisbon copies remain ignored. The informational limitations above remain relevant for review.
 
 Potential LEVEL 003 scope is training-only numerical distribution and outlier diagnostics, plus a reviewed feature boundary based on prediction-time availability. Preserve the outer partitions and cutoffs for the later comparisons.
+
+## LEVEL 003 — Exploratory Data Analysis
+
+- Date: 2026-12-03 (Lisbon)
+- Branch: `feature/level-003-eda`
+- Scope: Training-only distributions, data quality, provenance and risk assessment
+- Related decision: [ADR-003](docs/adr/003-comparative-validation.md)
+
+### Integration and academic scope
+
+Verified PR #1 was open and mergeable at the reviewed SHA `b92e1f225c8d8ac79fe3c4d402f8257aa78926ec`. The 17 changed paths matched the reviewed implementation. Merged as `9a2e767ebb750f6f13f61c6623ec8b0ee6f14637`, preserving the reviewed commit as its second parent. Fast-forwarded local `main` and created the LEVEL 003 branch from that merge.
+
+The assignment p. 2, Lecture 4 pp. 6–9, and `data_prep.ipynb` cells 6–12 support describing distributions and missingness, then inspecting outliers before deciding their treatment. The notebook keeps the original SHA-256, seed 42, 80/20 split, both ordered partition fingerprints and cutoffs of 4.91 and 25. An independent CSV and NumPy check reproduced the 20,016/5,004 split and the ordered training-label SHA-256 `ecced6371f5075fb9185a17656d54aa7ef7d6b39422758b4f13f6c4e5eb1c184` with 1,826 positives. Descriptive quantiles do not enter the label rule. After structural verification, the notebook releases the held-out frame before the EDA cells.
+
+### Observed training evidence
+
+| Area | Finding |
+| --- | --- |
+| Price | 17,677 observed, 2,339 missing and all observed values match the full dollar-marked export format with two decimal places. Of those, 194 use thousands commas. Zero and negative counts are both zero. Median 140, mean 194.62, sample SD 362.91, Q1 97, Q3 206.20, P99 1,019.63 and maximum 13,610.67 in local currency units. Sample skewness 19.86 indicates a strong right tail. The export symbol establishes no transaction currency. |
+| Price coverage | Missing prices account for 2,211/18,190 (12.16%) of class 0 and 128/1,826 (7.01%) of class 1. The share varies from 2.36% on 19 September to 78.95% on 22 September, and from 9.87% for entire homes to 17.64% for private rooms. All 17,669 paired nightly quote amounts match price. Numeric quote amounts supply zero of the missing prices. Raw quote text and date fields can be present without amounts. |
+| Numerical distributions | Medians are 4 guests, 1 bedroom, 2 beds, 2 minimum nights, 365 maximum nights, 6 host listings, 8 user tenure years, 7 host tenure years and 275 days of `availability_365`. There are zero parse failures and zero univariate domain flags across the 28 profiled fields. Two fields have no numeric observations. |
+| Outliers and cross-field checks | Price has 1,285 observations above the upper Tukey fence of 370 and zero below the lower fence. Minimum nights has 1,361 upper flags and one row has a minimum exceeding its maximum. Maximum nights has no Tukey flags, with substantial spikes at 365 and 1,125 and a maximum of 2,125. The shared-room host listing count has IQR zero and flags all 309 nonzero values. These are diagnostics. Review the conflicting stay rule and the tail provenance before any treatment. |
+| Missing fields and constants | Twelve fields are entirely missing, including numeric bathrooms, host response fields, `host_since` and `instant_bookable`. `scrape_id` and `host_verifications` are constant across observed training rows. `source` is constant among the 2,272 observed values. Bedrooms and beds have 41 and 295 missing values respectively. |
+| Categories and row-local feasibility | Entire homes contain 1,592/14,931 positive labels (10.66%) and private rooms 229/4,846 (4.73%). Hotel and shared rooms have just two and three positives, so their rates are imprecise. Property type has 82 levels and cleansed neighbourhood 128, with 59 and 85 levels respectively below 50 rows. Bathroom text is parseable on 20,005 rows, with 2,892 explicit shared, 1,631 explicit private and 15,482 unspecified. All amenities cells are JSON arrays of strings, with median 33 entries. Both observed tenure pairs fit a nonnegative year and 0–11 month representation. Their origin and timing still need confirmation. |
+| Redundancy and class relationships | Both stay-bound pairs identified in LEVEL 002 remain exact matches. Capacity and bed count have pairwise Spearman rho 0.833 (n=19,721), and supplied and calculated host listing counts have rho 0.959 (n=20,016). Observed median price is 136.50 for class 0 (n=15,979) and 184.67 for class 1 (n=1,698). These associations describe the snapshot. |
+
+Keep the existing rows and preserve raw values. Investigate skew and tails without automatically deleting or clipping values. Consider a logged price view or robust preprocessing only after provenance review and comparative validation. Keep future learned rules inside training folds. Distinguish missingness related to acquisition from a stable predictor. Check bath count and sharing, amenity count and tenure semantics before authorizing engineered features. Treat rare group rates and pairs of strongly associated fields as review evidence.
+
+### Technical review follow-up
+
+- **TR-001.** The assignment card leaves the scale blank. The official Airbnb description, documented in the [academic mapping](docs/ACADEMIC_REQUIREMENTS.md#dataset-files), establishes the 1–5 star domain. Training values span exactly that range. The target module and synthetic tests apply inclusive bounds with exact source-text validation near floating-point boundaries.
+- **TR-002.** The approved main study uses five shuffled stratified folds, seed 42, fixed outer-training labels and positive-class F1. Inner validation observations contributed to the fixed cutoffs. The fold-local sensitivity proposal remains separate.
+- **TR-003.** Host identifiers are prohibited predictors. The 1,753 hosts shared across partitions limit conclusions about unseen hosts.
+- **TR-004.** The [offline layout](docs/ARCHITECTURE.md#academic-packaging) provides the relative notebook, source modules and authorized CSV paths. A fresh-kernel run succeeded in an isolated copy without Git metadata or original academic references.
+
+The [feature provenance assessment](docs/feature_provenance.csv) records a preliminary decision, rationale and confidence for all 90 columns. It distinguishes direct target inputs, historical proxies, privacy identifiers, and availability uncertainty. Capacity, room and property characteristics and suitable neighbourhood categories are candidates. Price, bathroom text, amenities, host tenure and calendar fields require further review.
+
+### Artifacts, validation and audit
+
+Added `src/eda.py`, `src/eda_relationships.py` and synthetic tests. Extended the notebook and target validation and added the aggregate-only feature provenance table. The notebook is kept with empty outputs and is configured to create review tables and four figures under the ignored `results/level-003/` directory. Independent CSV, NumPy and Matplotlib calculations reproduced the findings above and generated a 28-row numerical summary, a 180-row missingness table, room-type class rates and four standalone figures under `results/level-003/independent/`.
+
+Ruff lint and formatting passed. `pip check` reported no broken requirements. Static review verified training-only EDA, the verified partition and label guards, output-free notebook cells, the 90-entry catalog and the absence of private row data in candidate outputs. The notebook at the approved merge was revised to remove inherited full-snapshot duplicate-record and host frequency calculations from its EDA entry point. Pre-split checks now use the checksum, shape and listing ID integrity.
+
+**ENV-001 — Major, resolved.** Before the restart, Windows Code Integrity blocked the pinned pandas 3.1.2 native `_ujson` extension even outside the sandbox. The installed binary matched its package record. Pytest stopped with five collection errors and fresh kernels stopped at the same import. After the Project Owner resolved the environment blockers, validation resumed with the existing `.venv` and the same dependency pins.
+
+**ENV-002 — Minor, resolved.** The ignored working CSV retained a protected access list from its original temporary staging directory. Restored parent access inheritance on the copy, preserving its exact SHA-256 and the original file.
+
+### Validation after restart
+
+- Confirmed Python 3.12.10 and successful imports of pandas 3.1.2, NumPy 2.5.5, SciPy 1.18.1, scikit-learn 1.9.1, Matplotlib 3.11.2 and Seaborn 0.13.2. `pip check` found no broken requirements. The validation left dependency pins and Windows security settings untouched.
+- Ran the full Pytest suite with a fresh writable `--basetemp` and `-p no:cacheprovider`. **86 passed in 4.58 s** with no warnings. Ruff lint and format checks passed for all 11 paths with cache disabled.
+- Ran all 10 code cells from fresh kernels at the repository root, `notebooks/` and the isolated submission layout. All three runs produced byte-identical copies of the 10 CSV tables and four figures. Jupyter reported its Windows Proactor selector fallback and local TCP notices. The versioned notebook retained empty outputs.
+- Verified the 15 original reference hashes, both Lisbon CSV copies, the frozen partition fingerprints, the ordered training-label hash, cutoffs of 4.91 and 25 and class counts of 18,190 and 1,826.
+- Compared the notebook CSVs with the independent CSV and NumPy evidence. All 644 numerical summary cells, 540 missingness cells and 12 room-type cells agreed within six-decimal CSV precision. The 25 IQR annotation differences were checked and reflect expanded diagnostic wording. Spot checks confirmed the price, missingness, quote, bathroom, amenities, stay-rule and correlation findings.
+
+**Audit verdict — PASS.** The staged release audit verified all 15 changes, the 25 text blobs in the Git index, 69 documentation links, the output-free notebook and the 90 provenance entries. The backup retained its SHA-256 and all 22 entries passed archive validation. The backup, raw inputs, academic originals and generated figures and tables remain ignored.
+
+Potential LEVEL 004 scope is to agree the predictor eligibility rules and design fold-local preprocessing for missing data, categorical encoding and heavy-tailed eligible variables after LEVEL 003 is validated and reviewed.
