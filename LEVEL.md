@@ -228,3 +228,78 @@ Ruff lint and formatting passed. `pip check` reported no broken requirements. St
 **Audit verdict — PASS.** The staged release audit verified all 15 changes, the 25 text blobs in the Git index, 69 documentation links, the output-free notebook and the 90 provenance entries. The backup retained its SHA-256 and all 22 entries passed archive validation. The backup, raw inputs, academic originals and generated figures and tables remain ignored.
 
 Potential LEVEL 004 scope is to agree the predictor eligibility rules and design fold-local preprocessing for missing data, categorical encoding and heavy-tailed eligible variables after LEVEL 003 is validated and reviewed.
+
+## LEVEL 004 — Feature Engineering & Leakage Prevention
+
+- Date: 2026-12-03 (Lisbon)
+- Branch: `feature/level-004-005-preprocessing`
+- Related decision: [ADR-004](docs/adr/004-predictor-eligibility.md)
+
+### Integration and implementation
+
+Verified PR #2 was open and mergeable at `3ddc900a76624ae75945f684fdbdaff72654b4da` with a clean worktree. Merged as `dac520e6c417b61bbfd6fd86ba43c719bb222fab`, preserving the reviewed commit as its second parent. Fast-forwarded local `main` and created the shared development branch from the verified merge.
+
+The notebook now calls `fit_target_thresholds(train_df)` after splitting. The expected values 4.91 and 25 are regression assertions. Label assignment uses the estimated values, and the original dataset, partition and ordered training-label fingerprints are checked before EDA. The checks preserve 20,016 training rows, 5,004 held-out rows and training class counts of 18,190 and 1,826.
+
+Implemented explicit, immutable allowlists and row-local feature engineering in `src/features.py`. Shared parsers preserve the EDA behavior and are used for bathrooms, amenities and price. Valid zero bedroom and bed counts stay zero. Invalid numeric and unsupported text inputs become missing. A row whose minimum stay exceeds its maximum has both stay values marked missing in the model representation. Original rows and legitimate highs are preserved. No fitting or target input is needed by feature engineering. The [approved policy](docs/adr/004-predictor-eligibility.md) separates leakage, historical outcomes, privacy and conservative provenance exclusions.
+
+### Verified outer-training diagnostics
+
+| Configuration | Raw inputs | Engineered outputs | Numerical | Categorical |
+| --- | ---: | ---: | ---: | ---: |
+| FS-001 · Structural | 8 | 8 | 5 | 3 |
+| FS-002 · Main study | 10 | 11 | 7 | 4 |
+| FS-003 · Price extension | 11 | 12 | 8 | 4 |
+
+All three matrices preserve 20,016 rows and their order. The broad geography contains 16 observed groups. There are 41 missing bedrooms, 295 missing bed counts and 43 missing values in each stay field after flagging one conflicting pair. The bathroom count and sharing fields each have 11 missing values. Sharing is unspecified in 15,482 rows, explicit shared in 2,892 and explicit private in 1,631. Amenities counts are present for all rows. `log_price` has 2,339 missing values and retains the separation between the main study and the price extension. The notebook writes the feature inventory and quality counts under `results/level-004/`.
+
+### Validation and audit
+
+- **102 Pytest cases passed**, including 16 feature tests for exact allowlists, preservation of inputs, domain rules, parser behavior and invariance to changes in the excluded target and proxy columns. Ruff lint and formatting and `pip check` passed.
+- A fresh kernel ran all 11 code cells from the repository root. The 14 LEVEL 003 files matched their previous bytes, including all EDA figures, and the two new tables were generated. Jupyter reported the Windows Proactor selector fallback and a local TCP notice.
+- Verified the dataset, split and training-label invariants and reviewed the predictor boundary against the assignment, provenance inventory and ADR. The notebook retains empty outputs. Generated artifacts, raw inputs, academic originals and local backups stay outside Git.
+
+**LEVEL 004 validation verdict — PASS.** The next level adds fold-safe preparation while preserving these feature inputs and rules.
+
+## LEVEL 005 — Preprocessing Pipelines
+
+- Date: 2026-12-03 (Lisbon)
+- Branch: `feature/level-004-005-preprocessing`
+- Feature commit: `17c5e0735a4fa958caf836a6defdadb2cfa205d9`
+- Related decisions: [ADR-003](docs/adr/003-comparative-validation.md) and [ADR-005](docs/adr/005-fold-safe-preprocessing.md)
+
+### Fold design and leakage boundary
+
+Added five reusable `StratifiedKFold` splits with shuffling and seed 42. Every outer-training observation occurs once in validation, validation subsets are disjoint, and both classes occur in all training and validation subsets. Identical inputs produce identical fold positions. The outer-training fingerprints and label checksum still match. Inner validation observations contributed to the fixed outer-training label thresholds, and outer-training EDA informed the allowed predictors. Internal CV therefore provides development evidence. The fold-local label sensitivity analysis remains proposed.
+
+| Fold | Train | Validation | Train class 0 / 1 | Validation class 0 / 1 | Ordered train / validation SHA-256 prefixes |
+| ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | 16,012 | 4,004 | 14,552 / 1,460 | 3,638 / 366 | `4fc516589019` / `d8c63656d10b` |
+| 2 | 16,013 | 4,003 | 14,552 / 1,461 | 3,638 / 365 | `d02a05df8e7c` / `4effd084abd2` |
+| 3 | 16,013 | 4,003 | 14,552 / 1,461 | 3,638 / 365 | `d5628b1fbbff` / `9056eefa5aa1` |
+| 4 | 16,013 | 4,003 | 14,552 / 1,461 | 3,638 / 365 | `9982a20c440c` / `510039c88c8d` |
+| 5 | 16,013 | 4,003 | 14,552 / 1,461 | 3,638 / 365 | `d57450b7869b` / `6156d5ff0c43` |
+
+### Pipeline and engineering measurements
+
+The cloneable raw-input pipeline contains the deterministic allowlist transformer and a `ColumnTransformer`. Numeric columns use fold-training medians and a stable zero fallback for an entirely missing numeric field. The initial Logistic Regression, KNN and Nearest Centroid variants scale numeric values after imputation. The Decision Tree starts without scaling. Categorical columns use the dedicated missing token and learn nominal one-hot vocabularies and pooling from fold-training counts. Levels observed fewer than 20 times can be pooled. Unknown levels use a fitted infrequent bucket or yield all-zero indicators for that field when a bucket is absent. The fold 1 demonstration fits each fresh pipeline only on 16,012 rows, then transforms the corresponding 4,004 validation rows.
+
+| Configuration | Raw → engineered → output columns | Dense training bytes | Dense validation bytes |
+| --- | --- | ---: | ---: |
+| FS-001 | 8 → 8 → 55 | 7,045,280 | 1,761,760 |
+| FS-002 | 10 → 11 → 61 | 7,813,856 | 1,953,952 |
+| FS-003 | 11 → 12 → 62 | 7,941,952 | 1,985,984 |
+
+The scaled and unscaled variants have the same widths, with unique feature names and finite values. The largest first-fold training matrix is about 7.57 MiB. This makes a shared dense representation practical for the four planned classifiers. In fold 1, the encoder observes 81 property types and pools 50 of them, and groups three of the 16 observed broad neighbourhood levels. The bathroom sharing missing token occurs 10 times in fold training, so it is pooled. The notebook saves field-level missingness, imputation and scaling diagnostics, category counts, fold fingerprints and matrix measurements under `results/level-005/`.
+
+Assignment p. 2, Lecture 4 pp. 23–24 and 27–30, and `data_prep.ipynb` cells 17–21 and 27–29 support fitting and using the pipeline at the fold boundary. The [preprocessing decision](docs/adr/005-fold-safe-preprocessing.md) records the distance scaling, Logistic Regression and decision tree references. These checks cover engineering preparation before later predictive experiments.
+
+### Validation and audit
+
+- **126 Pytest cases passed in 5.55 s** with a fresh writable temporary directory and cache disabled. The 24 additional cases verify fold coverage and separation, cloning and independent fit state, immutable inputs, feature allowlists, all-missing fallback, training-only imputer and scaler state, validation vocabulary isolation and rare and unseen category behavior. An audit identified a synthetic collision between a literal category and scikit-learn's infrequent-bucket name. Reversible escaping keeps the names distinct, with a regression test covering that case.
+- Ruff lint and formatting passed for all 18 paths with cache disabled. `pip check` found no broken requirements in the existing Python 3.12.10 environment. Dependency pins and Windows security settings were preserved.
+- All 13 code cells completed from fresh kernels in the repository root, `notebooks/` and an isolated academic submission layout. All 20 generated artifacts were byte-identical across layouts. The 14 LEVEL 003 files and both LEVEL 004 tables also match their earlier bytes. Jupyter reported the Windows Proactor selector fallback and a local TCP notice. The source notebook retains empty outputs.
+- Independently checked fold sizes and class counts, all six matrix widths and byte counts, 40 numeric and 11 categorical diagnostic records and finite outputs. The largest absolute mean among scaled numeric columns was `1.74e-16`. The recorded standard deviations matched zero for constant fields and one for the other fields at output precision.
+- The notebook estimates the target only on outer training and fits preprocessing only on inner fold training. The held-out frame is released before exploratory and feature sections. The audit checks the original reference hashes, runtime CSV, preserved backup and exact changed files. Generated tables and figures, raw inputs, academic originals and backups stay outside Git.
+
+**LEVEL 005 validation verdict — PASS.** Host overlap, outer-training-informed eligibility and the fixed-label dependency remain limitations for interpreting later internal CV. The proposed next steps are a controlled dummy and Logistic Regression comparison under the frozen protocol in LEVEL 006, followed by KNN, Nearest Centroid and Decision Tree comparisons in LEVEL 007. Final held-out evaluation is reserved for frozen choices.

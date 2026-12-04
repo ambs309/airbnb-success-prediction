@@ -12,7 +12,7 @@ The study will compare at least three eligible classification algorithms, assess
 
 ## Project status
 
-LEVEL 003 extends the approved Lisbon split and fixed training labels with training-only exploratory analysis. The notebook covers numerical distributions, outliers, price, missingness and selected relationships. Fresh-kernel execution was verified from the repository root, `notebooks/` and an isolated academic submission layout. The feature assessment records candidate variables and exclusions for review. Model comparisons and held-out evaluation belong to later levels. [Research design](docs/RESEARCH.md)
+LEVELs 004 and 005 establish the approved predictor configurations and fold-safe preprocessing. FS-001 uses structural fields, FS-002 adds bathrooms and amenities for the main study, and FS-003 adds an experimental log-price feature. The notebook estimates the target cutoffs on outer training, verifies the previous values and label fingerprint, and demonstrates training-fold fitting and validation transformation. [Predictor policy](docs/adr/004-predictor-eligibility.md) · [Preprocessing](docs/adr/005-fold-safe-preprocessing.md) · [Research design](docs/RESEARCH.md)
 
 ## Local setup
 
@@ -24,7 +24,7 @@ Use Python 3.12. The dependency pins were resolved for CPython 3.12.10 on Window
 .\.venv\Scripts\python.exe -m pip check
 ```
 
-The eight direct dependencies support the notebook, data processing, plotting, classification and development checks. `requirements.txt` lists these separately from the 103 transitive pins for the Windows x64 environment. [Validation record](LEVEL.md#level-003--exploratory-data-analysis)
+The eight direct dependencies support the notebook, data processing, plotting, classification and development checks. `requirements.txt` lists these separately from the 103 transitive pins for the Windows x64 environment. [Validation record](LEVEL.md#level-005--preprocessing-pipelines)
 
 Obtain the assigned Lisbon CSV from the professor. Keep academic originals under `references/` using the [reference inventory](docs/ACADEMIC_REQUIREMENTS.md#reviewed-source-inventory). Create the ignored local runtime copy on a fresh checkout and compare the SHA-256 values with the [recorded checksum](docs/ACADEMIC_REQUIREMENTS.md#dataset-files). Academic materials, raw data and identifying records stay outside Git.
 
@@ -36,7 +36,7 @@ if (-not (Test-Path -LiteralPath 'data/raw/lisbon.csv')) {
 Get-FileHash -Algorithm SHA256 -LiteralPath references/lisbon.csv,data/raw/lisbon.csv
 ```
 
-Launch Jupyter from the project root and open [the study notebook](notebooks/airbnb_success.ipynb) with the `.venv` kernel. The supported kernel working directories are the root and `notebooks/`. The notebook checks the dataset checksum, both partition fingerprints and the training labels before generating tables and figures in `results/level-003/`. Run the synthetic tests and lint checks from the root. [Offline submission layout](docs/ARCHITECTURE.md#academic-packaging)
+Launch Jupyter from the project root and open [the study notebook](notebooks/airbnb_success.ipynb) with the `.venv` kernel. The supported kernel working directories are the root and `notebooks/`. The notebook checks the dataset checksum, partition fingerprints and training labels before writing aggregate diagnostics under `results/`. Run the synthetic tests and lint checks from the root. [Offline submission layout](docs/ARCHITECTURE.md#academic-packaging)
 
 ```powershell
 .\.venv\Scripts\python.exe -m notebook
