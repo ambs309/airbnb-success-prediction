@@ -303,3 +303,27 @@ Assignment p. 2, Lecture 4 pp. 23–24 and 27–30, and `data_prep.ipynb` cells 
 - The notebook estimates the target only on outer training and fits preprocessing only on inner fold training. The held-out frame is released before exploratory and feature sections. The audit checks the original reference hashes, runtime CSV, preserved backup and exact changed files. Generated tables and figures, raw inputs, academic originals and backups stay outside Git.
 
 **LEVEL 005 validation verdict — PASS.** Host overlap, outer-training-informed eligibility and the fixed-label dependency remain limitations for interpreting later internal CV. The proposed next steps are a controlled dummy and Logistic Regression comparison under the frozen protocol in LEVEL 006, followed by KNN, Nearest Centroid and Decision Tree comparisons in LEVEL 007. Final held-out evaluation is reserved for frozen choices.
+
+## LEVEL 006 — Baseline & Classification Models
+
+- Date: 2026-12-04 (Lisbon)
+- Branch: `feature/level-006-007-modeling`
+- Status: Implemented and validated
+- Integrated base: PR #3 merge `13310e295b2f4a8db386a44b5bb31137c71d1b71`, preserving `17c5e0735a4fa958caf836a6defdadb2cfa205d9` and `8b6f82a074652ebc73d59b52f8a15529125cc51b`
+- Related decision: [ADR-006](docs/adr/006-classifier-baselines.md)
+- Experiments: [EXP-001 through EXP-005](docs/EXPERIMENTS.md#initial-classifiers)
+
+### Implementation and evidence
+
+`src/models.py` combines the approved FS-002 preprocessing pipeline with fresh Dummy, Logistic Regression, KNN, Nearest Centroid or Decision Tree estimators. Entry inputs use the approved raw allowlist. `src/evaluation.py` validates positional folds, clones the entire pipeline for each fold and reports positive-class metrics, score availability, warnings, timings and pooled confusions. `src/model_reporting.py` and the notebook export only aggregate fold and model evidence. The class 1 F1 objective and train-fitted preparation follow ADR-003 and ADR-005. A single validation split would require fewer fits and give less stable comparisons for a 9.12% positive class. The [academic mapping](docs/ACADEMIC_REQUIREMENTS.md) records the guidance from the statement, lectures and teaching notebooks.
+
+On the frozen five folds, the dummy reached 90.88% accuracy and zero positive recall and F1. Mean positive F1 was 0.0231 for Logistic Regression, 0.1384 for KNN, 0.2718 for Nearest Centroid and 0.2242 for Decision Tree. Logistic Regression's strongest mean ranking scores, AP 0.2346 and ROC-AUC 0.7478, accompany low default recall of 0.0120. Nearest Centroid found 1,231 positives and generated 5,999 false positives. Fold variation is descriptive. All cutoffs and eligibility decisions used outer training, which also supplies the inner validation rows.
+
+### Validation and audit
+
+- **154 Pytest cases passed in 7.85 s**, including 28 new synthetic cases for model construction and scaling, cloning, input allowlists, deterministic folds, validation isolation, score orientation and availability, known metrics and complete OOF coverage. Ruff lint and format checks passed for all 23 paths. `pip check` found no broken requirements.
+- A fresh repository-root kernel executed all 14 code cells in 46.49 s. Twenty-five full pipeline fits and predictions covered all 20,016 training rows once per model. The notebook verifies the input SHA-256, both outer partition fingerprints, the training cutoffs and label fingerprint. All 20 previously generated artifacts matched their recorded SHA-256 values, including the complete fold fingerprint table. The notebook retains empty outputs.
+- No model-fit or prediction warnings were recorded. Jupyter reported the previously observed Windows selector fallback and local TCP notice. An independent implementation review checked the predictor boundary, clone scope, metric conventions and held-out isolation. The recorded baseline run generated no held-out labels, predictions or metrics.
+- The staged audit verifies the originals, the identical runtime CSV, the existing local backup and the privacy boundary around generated results.
+
+**LEVEL 006 validation verdict — PASS.** The next approved comparison evaluates the fixed hyperparameter grids and scientific hypotheses on the same development folds.
