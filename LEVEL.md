@@ -327,3 +327,33 @@ On the frozen five folds, the dummy reached 90.88% accuracy and zero positive re
 - The staged audit verifies the originals, the identical runtime CSV, the existing local backup and the privacy boundary around generated results.
 
 **LEVEL 006 validation verdict — PASS.** The next approved comparison evaluates the fixed hyperparameter grids and scientific hypotheses on the same development folds.
+
+## LEVEL 007 — Hyperparameter Optimization & Scientific Comparisons
+
+- Date: 2026-12-04 (Lisbon)
+- Branch: `feature/level-006-007-modeling`
+- Baseline commit: `339b16622f0646ca95385b32d73987fe12c3378e`
+- Status: Implemented and validated
+- Related decisions: [ADR-003](docs/adr/003-comparative-validation.md) and [ADR-007](docs/adr/007-controlled-model-selection.md)
+- Experiments: [EXP-006 through EXP-015](docs/EXPERIMENTS.md#hyperparameter-selection)
+
+### Protocol and implementation
+
+`src/experiments.py` registers the approved compact grids, ranks the family winners and runs controlled scaling, weighting, feature and cutoff comparisons. Each candidate uses a fresh full pipeline in the applicable fold. Repeated configurations reuse the result for an identical set of inputs, labels, folds and parameters. The 45 grid points and the eligible initial tree give 46 configurations and 230 candidate-fold records. Rather than expand model, threshold and feature selections simultaneously, the registered search fixes FS-002 and the standard classifier rules. The two explanation fits use inner fold 1. `src/experiment_reporting.py` and the notebook export only aggregate metrics, parameters and figures. The source mapping identifies assignment requirements and additional study choices. [Academic references](docs/ACADEMIC_REQUIREMENTS.md#classifier-and-evaluation-implementation)
+
+### Results and limitations
+
+The selected tree with depth 8, minimum leaf 5 and balanced class weights ranked first in mean F1 (0.288714), followed by Logistic Regression (0.287984), Nearest Centroid (0.272295) and KNN (0.173565). The tree led Logistic Regression on three of five folds, with a mean margin of 0.000730. All four improved on the majority dummy. The experiment index preserves the full frozen settings and discusses the mixed scaling evidence, recall–precision trade-offs and improvement for FS-002 over FS-001 with the fixed tree. FS-003 with exploratory price scored 0.285382 in that comparison.
+
+Cutoff sensitivity kept Q3 at 4.91 in all folds and raised review Q2 from 25 to 26 in fold 5. This changed 20 training and seven validation labels there and reduced the tree's mean F1 to 0.287425. The dummy remained at F1 zero. The primary definition and frozen choices follow the fixed outer-training thresholds. The variable label definition, reuse of fixed-label stratification and tuning on these same folds limit these development comparisons. Fold standard deviations describe split variation. The models estimate the observed review-based outcome on this Lisbon snapshot.
+
+### Validation and audit
+
+- **158 Pytest cases passed in 12.15 s** with a fresh writable Pytest directory and cache provider disabled. The four added tests cover exact grid sizes, deterministic tie-breaking, fold-local thresholds and complete study orchestration. Ruff lint and format checks passed for all 26 paths with cache disabled. `pip check` found no broken requirements in the existing Python 3.12.10 environment.
+- Fresh kernels executed all 15 code cells in the repository root (512.07 s), the isolated academic submission root (517.21 s) and the `notebooks/` working directory in a separate submission copy (483.94 s). The copies contained the same notebook, source, requirements and assigned CSV without Git metadata or academic originals. All three runs reproduced the 20 previous output hashes and 26 new artifacts. The five figures and frozen settings matched by SHA-256. CSV metrics matched with absolute and relative tolerances of `1e-10`, excluding measured timings. The notebook retains empty outputs.
+- The root run recorded 434.79 s of principal search wall time and 210 new candidate-fold fits. All three layouts reported zero fit and prediction warnings across the principal fold records and controlled comparisons. Windows Jupyter reported the previously observed transport and selector notices.
+- Independently recomputed the 230 positive F1 scores, the 46 pooled confusion matrices, the four selected configurations by declared rank and the five fold-local cutoff pairs. All four taught classifiers have results. The only candidate without suitable ranking scores is Manhattan Nearest Centroid. The dummy has constant scores.
+- Verified the 15 original reference hashes, runtime CSV, both outer partition fingerprints, 20,016 training and 5,004 held-out rows, training Q3/Q2 4.91/25, class counts 18,190/1,826, training label hash and complete five-fold fingerprints. The audited notebook releases the held-out frame before target construction, exploration and modeling. The verified local backup retains its original hash and 22 readable entries.
+- Independent technical and scientific reviews found no unresolved critical or major findings. The staged audit covers the exact changed files, links and sensitive content. All project sources and experiment documentation are text. Raw data, academic originals, backups, generated files, environment and credential paths are ignored.
+
+**LEVEL 007 validation verdict — PASS.** Freeze the four principal FS-002 configurations and retain their standard decision rules for LEVEL 008. [Frozen choices and evaluation evidence](docs/EXPERIMENTS.md#hyperparameter-selection)
