@@ -15,7 +15,9 @@ The [reference layout](adr/001-local-reference-layout.md) keeps the 15 academic 
 | [`src/eda_relationships.py`](../src/eda_relationships.py) | Summarize training missingness, curated category groups, collection patterns, structure and relationships. |
 | [`src/parsing.py`](../src/parsing.py) | Share row-local parsing across EDA and feature engineering. |
 | [`src/features.py`](../src/features.py) | Enforce predictor allowlists and build the three deterministic, row-aligned feature matrices. |
-| [`notebooks/airbnb_success.ipynb`](../notebooks/airbnb_success.ipynb) | Verify the dataset, partitions and labels, then produce EDA and feature diagnostics on outer training. |
+| [`src/validation.py`](../src/validation.py) | Create reusable inner fold positions and verify coverage, classes and ordered fingerprints. |
+| [`src/preprocessing.py`](../src/preprocessing.py) | Build fresh raw-input pipelines with fold-local imputation, scaling policy and nominal encoding. |
+| [`notebooks/airbnb_success.ipynb`](../notebooks/airbnb_success.ipynb) | Verify the dataset and training labels, then produce EDA, feature and fold-preparation diagnostics. |
 | `tests/` | Use synthetic inputs for data contracts, reproducibility, target rules and leakage checks. |
 
 CSV files carry text and have no native column types. The strict reader checks record widths and stores each field as a nullable pandas string. Empty fields represent missing values. The reader preserves other text, including leading zeroes, literal missing-looking strings and currency symbols. The training inventory records logical formats separately from storage dtype. Threshold logic explicitly validates the two numeric target sources. Input files remain read-only during analysis.
@@ -24,7 +26,7 @@ CSV files carry text and have no native column types. The strict reader checks r
 
 1. Verify the input fingerprint and structural contracts. Split raw observations with the [approved protocol](adr/002-listing-split-and-target.md). Check disjoint listing IDs and record fingerprints computed from a compact UTF-8 JSON sequence of exact IDs in each partition's returned order.
 2. Estimate both cutoffs on outer training and verify the approved expected values and the ordered label fingerprint. Restrict exploratory conversion, summaries and figures to training. The two target inputs may appear in explanatory plots and remain excluded from predictors.
-3. Use the [approved feature policy](adr/004-predictor-eligibility.md) for deterministic engineering. Fit each future learned transformation within its applicable training fold under the [approved validation protocol](adr/003-comparative-validation.md). Keep generated diagnostics under `results/` and publish only reviewed aggregate evidence.
+3. Use the [approved feature policy](adr/004-predictor-eligibility.md) for deterministic engineering. Generate reusable folds from the verified outer-training rows and labels under the [approved validation protocol](adr/003-comparative-validation.md). Build a fresh [raw-input preprocessing pipeline](adr/005-fold-safe-preprocessing.md) for each configuration and fit it inside its applicable training fold. Validation uses that fold's fitted pipeline. Keep generated diagnostics under `results/` and publish only reviewed aggregate evidence.
 4. Freeze selected models, feature configurations and decision rules, then refit on outer training. Use the outer-training cutoffs for the held-out labels and evaluate them once.
 
 ## Academic packaging
