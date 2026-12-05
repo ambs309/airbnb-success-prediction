@@ -358,7 +358,7 @@ Cutoff sensitivity kept Q3 at 4.91 in all folds and raised review Q2 from 25 to 
 
 **LEVEL 007 validation verdict — PASS.** Freeze the four principal FS-002 configurations and retain their standard decision rules for LEVEL 008. [Frozen choices and evaluation evidence](docs/EXPERIMENTS.md#hyperparameter-selection)
 
-## LEVEL 008 ? Final Held-out Evaluation
+## LEVEL 008 — Final Held-out Evaluation
 
 - Date: 2026-12-05 (Lisbon)
 - Status: Implemented and validated
@@ -382,4 +382,30 @@ The 5,004 test rows contain 4,553 negatives and 451 positives (9.0128%). All fiv
 
 The positive F1 and precision indicate limited performance on a review-derived label. The cross-sectional extract, shared hosts and the reuse of validation folds for tuning qualify the interpretation. The staged audit verifies the published code, aggregate evidence in text documentation and the exclusion of raw data, private artifacts and credentials.
 
-**LEVEL 008 validation verdict ? PASS.** The preserved official evidence is the source for the private article and academic package.
+**LEVEL 008 validation verdict — PASS.** The preserved official evidence is the source for the private article and academic package.
+
+## LEVEL 009 — Scientific Report & Academic Release
+
+- Date: 2026-12-05 (Lisbon)
+- Status: Implemented and validated in the documented environment
+- Branch: `feature/level-008-009-final-release`
+- Evaluation commit: `b767af489137093b7c23f0203d4b0f351f4ae099`
+- Related decision: [ADR-009](docs/adr/009-standalone-academic-release.md)
+- Evidence: [EXP-001 through EXP-020](docs/EXPERIMENTS.md)
+
+### Academic deliverables
+
+Rechecked all ten pages of the original statement. Pages 1–3 specify the data and evaluation design, four- to six-page article and executable notebook packaged for Moodle by 5 December 2026 at 23:59 Lisbon time. Page 4 permits AI assistance with student responsibility and advises against sharing work.
+
+The private Portuguese article uses six pages and the six mandatory sections. It includes the owner-supplied author details, assignment and course references, and a disclosure of AI assistance. The final metrics, confusion evidence and figures use the preserved official aggregate files. The standalone notebook includes 19 embedded files, relative data paths and the 36 executed code cells with verified results. This structure provides the required modules within the two-file academic package.
+
+The local archive `results/level-009/airbnb_success_submission.zip` contains exactly `airbnb_success.ipynb` and `airbnb_success.pdf`. Its SHA-256 is `e01347be285bf8964034d8234a388e902ce15c30b14a733e65751b748789f566`. The separate local `defense_guide.md` provides 15 questions and answers and four exercises using synthetic inputs. The professor-assigned CSV is placed separately at `data/raw/lisbon.csv` because permission to include it in the archive and the grading-machine details remain unverified.
+
+### Validation and publication scope
+
+- Opened every final PDF page as a rendered image and checked captions, figures, tables and references for readability and clipping. Verified six A4 pages and extracted selectable Portuguese text, including all six required sections. Checked the test figures and tables against the frozen evaluation outputs.
+- Validated notebook structure and source equivalence to the preflight layout. All 36 code cells have official execution counts and no errors. The test evidence was preserved byte for byte and packaging did not invoke the evaluator. Verified relative paths and 19 embedded files.
+- Inspected both ZIP entries and verified their bytes against the local originals. The archive passed CRC verification. The existing controls exclude the article, executed notebook, ZIP, author details, defense guide, raw data, references and backup from Git.
+- Final validation passed **171 Pytest cases in 8.36 s**, Ruff lint and formatting for 32 paths and `pip check`. The audit checked the exact publication scope and found no unresolved critical or major findings.
+
+**LEVEL 009 validation verdict — PASS in the documented environment.** The Moodle upload remains a student action. The assignment's sharing guidance poses an academic-integrity risk for the public repository. Private visibility is recommended before the submission period ends. The owner's visibility decision remains in place.

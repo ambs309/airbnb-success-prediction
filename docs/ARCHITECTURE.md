@@ -38,6 +38,12 @@ CSV files carry text and have no native column types. The strict reader checks r
 
 ## Academic packaging
 
-Use a project folder in the submission ZIP with `notebooks/airbnb_success.ipynb`, the project Python modules under `src/`, `requirements.txt` and the PDF report. If authorized for the private course submission, provide the assigned `data/raw/lisbon.csv` with its exact checksum. Otherwise, give the evaluator the relative placement and checksum instructions for the assigned file. The notebook resolves only local project paths. The academic originals, Git metadata and a GitHub connection are unnecessary for execution.
+The academic ZIP holds the standalone executed `airbnb_success.ipynb` and `airbnb_success.pdf`. The notebook's embedded cells materialize the source, dependencies file and frozen configuration locally. The professor-assigned CSV is placed at `data/raw/lisbon.csv` after extraction. The folder must be writable and the kernel must start there. Execution uses local paths and the existing compatible packages. [Release decision](adr/009-standalone-academic-release.md)
 
-Prepare compatible Python 3.12 dependencies before going offline. An evaluator can use an existing compatible environment or install the pinned packages from an approved wheelhouse for the target operating system. Verify the unpacked layout with the grading interpreter and a fresh kernel. Confirm the allowed ZIP contents and grading platform with the professor before packaging. If the evaluator requires a single self-contained notebook, integrate the necessary functions and retest that layout. [Academic traceability](ACADEMIC_REQUIREMENTS.md#assignment-traceability)
+Generate a fresh unexecuted standalone notebook from the root with the builder. The output path must be new.
+
+```powershell
+.\.venv\Scripts\python.exe scripts/build_academic_notebook.py results/standalone/airbnb_success.ipynb
+```
+
+The tested environment uses Python 3.12.10 and the repository pins. An evaluator can install those packages from a suitable wheelhouse before going offline. The reproduced development metrics and exact source layout were verified in training-only mode. The official execution started from a fresh kernel in the same standalone folder. A separate fresh extraction permits independent reproduction of the frozen experiment. [Academic traceability](ACADEMIC_REQUIREMENTS.md#assignment-traceability)

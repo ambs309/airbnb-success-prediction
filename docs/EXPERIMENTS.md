@@ -110,3 +110,5 @@ The Logistic Regression and Decision Tree were fitted on all 20,016 training row
 The selected tree had depth 8 and 131 leaves. Its leading impurity importances were `numeric__amenities_count` (0.6314), `numeric__minimum_nights` (0.1064), `numeric__maximum_nights` (0.1030). The upper rule summary starts with `numeric__amenities_count <= 37.50`. Split opportunities and correlated predictors can influence this ranking. Interpret the coefficients and tree rules as fitted predictive associations.
 
 The aggregate summary, class distribution, confusion matrices, development comparison, interpretation, figures, exact manifest reference and execution receipt are under the ignored `results/level-008/` directory.
+
+The private article uses the recorded official evidence for its test tables, figures and discussion. The local archive preserves the execution outputs of the standalone notebook. The PDF, archive and separate defense guide remain in the ignored release directory. [Academic release](adr/009-standalone-academic-release.md)
