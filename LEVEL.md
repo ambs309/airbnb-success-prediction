@@ -357,3 +357,55 @@ Cutoff sensitivity kept Q3 at 4.91 in all folds and raised review Q2 from 25 to 
 - Independent technical and scientific reviews found no unresolved critical or major findings. The staged audit covers the exact changed files, links and sensitive content. All project sources and experiment documentation are text. Raw data, academic originals, backups, generated files, environment and credential paths are ignored.
 
 **LEVEL 007 validation verdict — PASS.** Freeze the four principal FS-002 configurations and retain their standard decision rules for LEVEL 008. [Frozen choices and evaluation evidence](docs/EXPERIMENTS.md#hyperparameter-selection)
+
+## LEVEL 008 — Final Held-out Evaluation
+
+- Date: 2026-12-05 (Lisbon)
+- Status: Implemented and validated
+- Branch: `feature/level-008-009-final-release`
+- Base: PR #4 merge `429132b1c2bad91767a2270191ef771819c89547`, preserving LEVEL 006 and LEVEL 007 commits
+- Related decision: [ADR-008](docs/adr/008-frozen-held-out-evaluation.md)
+- Experiments: [EXP-016 through EXP-020](docs/EXPERIMENTS.md#frozen-held-out-evaluation)
+
+### Freeze, tests and execution
+
+Froze [the versioned manifest](configs/final_evaluation.json) before generating any test outcomes. SHA-256 `dba1d07ed45a9c2faf18791612b5c254878d1e7a458d8aecde4f80780542c3be` anchors the reviewed source, full classifier parameters, approved data, labels and fold identities. The development replay must match the manifest before opening a fresh final session. The final evaluator recovers the exact original outer partition, derives train-only cutoffs 4.91 and 25, fits five fresh FS-002 pipelines on outer training and interprets two of those fits. It assigns held-out labels once using the same cutoffs. The standard prediction rules, parameters, feature eligibility and development selection remain frozen.
+
+- **171 Pytest cases passed in 10.10 s**, with no warnings in the final preflight. Synthetic checks cover manifest drift, instrumented fit scope, score orientation and availability, known confusion metrics, and keeping the preselection fixed under a different observed ranking. Ruff lint and format passed on 32 paths and `pip check` found no broken requirements.
+- The autonomous academic layout executed **36 code cells** in a fresh kernel with training-only mode active in 464.27 s. It reproduced the frozen selections, the 20 earlier fingerprints and 26 development artifacts at the established numerical tolerance of `1e-10`, excluding timings. The audited and regenerated standalone notebook matched byte for byte.
+- All 15 academic originals, the exact runtime CSV and the 22-entry local backup retain their recorded fingerprints. Verified outer partition sizes and disjointness, both partition fingerprints, 18,190/1,826 training class counts, ordered label digest, and all ten inner fold fingerprints before opening test outcomes.
+- The official notebook ran **36 code cells in 440.53 s** in a new kernel on the same standalone layout. One final evaluation call produced all five results and a completed execution receipt. The evaluator took 14.200 s. The fitted pipelines and listing-level predictions and scores were not written to disk. The source notebook retains empty outputs and the private copy retains the official aggregate outputs.
+
+### Results and limitations
+
+The 5,004 test rows contain 4,553 negatives and 451 positives (9.0128%). All five confusion matrices independently reconcile with these denominators. F1 was 0.000000 for the dummy, 0.286871 for the preselected tree, 0.270035 for Logistic Regression, 0.246141 for Nearest Centroid and 0.191063 for KNN. The observed highest test F1 was 0.286871 for Decision Tree. The experiment log gives absolute development-to-test differences, precision, recall and confusion counts. No test results were used to optimize any decision.
+
+The positive F1 and precision indicate limited performance on a review-derived label. The cross-sectional extract, shared hosts and the reuse of validation folds for tuning qualify the interpretation. The staged audit verifies the published code, aggregate evidence in text documentation and the exclusion of raw data, private artifacts and credentials.
+
+**LEVEL 008 validation verdict — PASS.** The preserved official evidence is the source for the private article and academic package.
+
+## LEVEL 009 — Scientific Report & Academic Release
+
+- Date: 2026-12-05 (Lisbon)
+- Status: Implemented and validated in the documented environment
+- Branch: `feature/level-008-009-final-release`
+- Evaluation commit: `b767af489137093b7c23f0203d4b0f351f4ae099`
+- Related decision: [ADR-009](docs/adr/009-standalone-academic-release.md)
+- Evidence: [EXP-001 through EXP-020](docs/EXPERIMENTS.md)
+
+### Academic deliverables
+
+Rechecked all ten pages of the original statement. Pages 1–3 specify the data and evaluation design, four- to six-page article and executable notebook packaged for Moodle by 5 December 2026 at 23:59 Lisbon time. Page 4 permits AI assistance with student responsibility and advises against sharing work.
+
+The private Portuguese article uses six pages and the six mandatory sections. It includes the owner-supplied author details, assignment and course references, and a disclosure of AI assistance. The final metrics, confusion evidence and figures use the preserved official aggregate files. The standalone notebook includes 19 embedded files, relative data paths and the 36 executed code cells with verified results. This structure provides the required modules within the two-file academic package.
+
+The local archive `results/level-009/airbnb_success_submission.zip` contains exactly `airbnb_success.ipynb` and `airbnb_success.pdf`. Its SHA-256 is `e01347be285bf8964034d8234a388e902ce15c30b14a733e65751b748789f566`. The separate local `defense_guide.md` provides 15 questions and answers and four exercises using synthetic inputs. The professor-assigned CSV is placed separately at `data/raw/lisbon.csv` because permission to include it in the archive and the grading-machine details remain unverified.
+
+### Validation and publication scope
+
+- Opened every final PDF page as a rendered image and checked captions, figures, tables and references for readability and clipping. Verified six A4 pages and extracted selectable Portuguese text, including all six required sections. Checked the test figures and tables against the frozen evaluation outputs.
+- Validated notebook structure and source equivalence to the preflight layout. All 36 code cells have official execution counts and no errors. The test evidence was preserved byte for byte and packaging did not invoke the evaluator. Verified relative paths and 19 embedded files.
+- Inspected both ZIP entries and verified their bytes against the local originals. The archive passed CRC verification. The existing controls exclude the article, executed notebook, ZIP, author details, defense guide, raw data, references and backup from Git.
+- Final validation passed **171 Pytest cases in 8.36 s**, Ruff lint and formatting for 32 paths and `pip check`. The audit checked the exact publication scope and found no unresolved critical or major findings.
+
+**LEVEL 009 validation verdict — PASS in the documented environment.** The Moodle upload remains a student action. The assignment's sharing guidance poses an academic-integrity risk for the public repository. Private visibility is recommended before the submission period ends. The owner's visibility decision remains in place.

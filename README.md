@@ -12,9 +12,9 @@ The study evaluates four taught classifiers and a majority-class control. The re
 
 ## Project status
 
-FS-001 uses structural fields, FS-002 adds bathrooms and amenities for the main study, and FS-003 adds experimental log-price. The notebook verifies the target and folds, runs five initial classifiers, selects hyperparameters for the four taught classifiers and makes controlled comparisons within training. The held-out sample is reserved for final evaluation of the frozen configurations. [Predictor policy](docs/adr/004-predictor-eligibility.md) · [Preprocessing](docs/adr/005-fold-safe-preprocessing.md) · [Experiment evidence](docs/EXPERIMENTS.md)
+FS-001 uses structural fields, FS-002 adds bathrooms and amenities for the main study, and FS-003 adds experimental log-price. The notebook verifies the target and folds, reproduces the development comparisons and checks the four selected configurations against the frozen manifest. The official evaluation ran those configurations and a majority control on the reserved 5,004 listings. [Predictor policy](docs/adr/004-predictor-eligibility.md) · [Final protocol](docs/adr/008-frozen-held-out-evaluation.md)
 
-The decision tree led the development comparison with mean positive-class F1 of 0.288714, followed by Logistic Regression at 0.287984. The majority control reached 90.88% accuracy with positive-class F1 of zero. These results describe the five inner validation folds. [Metrics and limitations](docs/EXPERIMENTS.md#hyperparameter-selection)
+The Decision Tree was selected in development at mean positive-class F1 of 0.288714. It also led the held-out comparison at F1 0.286871, with 0.179921 precision and 0.707317 recall. The majority control reached 90.99% test accuracy and F1 zero. These results describe a cross-sectional Lisbon sample and show limited positive-class predictive performance. [Final metrics and limitations](docs/EXPERIMENTS.md#frozen-held-out-evaluation)
 
 ## Local setup
 
@@ -38,12 +38,12 @@ if (-not (Test-Path -LiteralPath 'data/raw/lisbon.csv')) {
 Get-FileHash -Algorithm SHA256 -LiteralPath references/lisbon.csv,data/raw/lisbon.csv
 ```
 
-Launch Jupyter from the project root and open [the study notebook](notebooks/airbnb_success.ipynb) with the `.venv` kernel. The supported kernel working directories are the root and `notebooks/`. The notebook checks the dataset, partition and label fingerprints before writing aggregate diagnostic tables, metrics and plots under `results/`. A full run includes the single-worker model comparisons. Run the synthetic tests and lint checks from the root. [Offline submission layout](docs/ARCHITECTURE.md#academic-packaging)
+Launch Jupyter from the project root and open the study notebook with the `.venv` kernel. Supported kernel working directories are the root and `notebooks/`. The notebook checks the dataset, partition, label and manifest fingerprints and writes aggregate evidence under `results/`. Set `AIRBNB_TRAINING_ONLY=1` before starting the kernel for development reproduction. A full frozen evaluation requires a fresh output directory so the existing official evidence is preserved. Run the synthetic tests and lint checks from the root. [Study notebook](notebooks/airbnb_success.ipynb) · [Offline submission layout](docs/ARCHITECTURE.md#academic-packaging)
 
 ```powershell
 .\.venv\Scripts\python.exe -m notebook
 .\.venv\Scripts\python.exe -m pytest -q
-.\.venv\Scripts\python.exe -m ruff check src tests notebooks/airbnb_success.ipynb
+.\.venv\Scripts\python.exe -m ruff check src scripts tests notebooks/airbnb_success.ipynb
 ```
 
 ## Repository guide
@@ -59,10 +59,14 @@ Launch Jupyter from the project root and open [the study notebook](notebooks/air
 | [`docs/training_feature_inventory.csv`](docs/training_feature_inventory.csv) | Aggregate inventory of all 90 original variables in training |
 | [`docs/feature_provenance.csv`](docs/feature_provenance.csv) | Prediction-time availability, privacy and provisional recommendations for all 90 variables |
 | [`docs/adr/`](docs/adr/) | Architecture and methodology decision records |
+| [`configs/final_evaluation.json`](configs/final_evaluation.json) | Frozen model configurations and validation identities |
+| [`scripts/build_academic_notebook.py`](scripts/build_academic_notebook.py) | Build the standalone version of the academic notebook |
 | `src/` and `tests/` | Reusable data preparation, classification, evaluation and experimentation with synthetic tests |
 | [`requirements.txt`](requirements.txt) | Python dependency configuration |
 | `references/` | Private local originals |
 
-The recommendation label describes outcomes in the supplied dataset. Claims about future performance, causality or generalization to other cities would require additional evidence. The reproducibility goal is an executable notebook with recorded seeds, data provenance and an auditable validation protocol. The final academic package pairs that notebook with a four- to six-page PDF report in a ZIP submitted through the course Moodle.
+The recommendation label describes outcomes in the supplied dataset. Claims about future performance, causality or generalization to other cities would require additional evidence. The private academic archive pairs the standalone executed notebook with a six-page article and is kept under the ignored `results/level-009/` folder. The notebook explains where to place the professor-assigned CSV after extracting the archive. [Academic release](docs/adr/009-standalone-academic-release.md)
+
+The statement advises against sharing code or reports with other people. This repository's public visibility poses an academic-integrity risk during submission. Private visibility before the submission period ends is recommended.
 
 After initialization, changes go through short-lived branches and reviewed pull requests. The [development contract](AGENTS.md#git-and-privacy) defines the approval and merge rules.
