@@ -78,3 +78,35 @@ The selected tree had depth 8 and 139 leaves. Impurity-based importance concentr
 ### Reproduction
 
 Run the academic notebook in a fresh kernel. The local Level 007 directory holds the registry, 230 candidate-fold rows, candidate summaries, frozen configurations, paired comparisons, cost records and five figures covering initial versus selected F1, precision–recall, ROC, pooled confusion and the feature comparison. The [validation record](../LEVEL.md#level-007--hyperparameter-optimization--scientific-comparisons) gives the layouts, numerical tolerance and preservation checks. All evidence is from development CV and is specific to the Lisbon snapshot, the approved eligibility policy and the tested grids.
+
+## Frozen held-out evaluation
+
+EXP-016 through EXP-020 use the exact Lisbon dataset and the seed-42 80/20 split previously verified. Level 007's reviewed revision is `e1acf9a5f110f1879aa1c883e45b90cc4df23a8a`. The [frozen manifest](../configs/final_evaluation.json) has SHA-256 `dba1d07ed45a9c2faf18791612b5c254878d1e7a458d8aecde4f80780542c3be`. All configurations use FS-002 and standard estimator predictions. Estimate Q3 and Q2 exclusively on the 20,016 training rows, fit each model there, then use the same cutoffs to label 5,004 test rows for the single official session. The reservation contains 4,553 class 0 and 451 class 1 (9.0128% positive). [LEVEL 008](../LEVEL.md#level-008--final-held-out-evaluation)
+
+| Experiment | F1 | Accuracy | Precision | Recall | Bal. accuracy | AP | ROC-AUC | TN | FP | FN | TP | Fit / predict s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| EXP-016 Dummy | 0.000000 | 0.909872 | 0.000000 | 0.000000 | 0.500000 | N/A | N/A | 4,553 | 0 | 451 | 0 | 0.545 / 0.239 |
+| EXP-017 Decision Tree | 0.286871 | 0.683054 | 0.179921 | 0.707317 | 0.693984 | 0.215674 | 0.749872 | 3,099 | 1,454 | 132 | 319 | 0.618 / 0.245 |
+| EXP-018 Logistic Regression | 0.270035 | 0.665068 | 0.168022 | 0.687361 | 0.675111 | 0.217446 | 0.728393 | 3,018 | 1,535 | 141 | 310 | 1.236 / 0.241 |
+| EXP-019 Nearest Centroid | 0.246141 | 0.648681 | 0.152578 | 0.636364 | 0.643132 | 0.178373 | 0.681125 | 2,959 | 1,594 | 164 | 287 | 0.575 / 0.335 |
+| EXP-020 KNN | 0.191063 | 0.895084 | 0.313131 | 0.137472 | 0.553801 | 0.179065 | 0.667232 | 4,417 | 136 | 389 | 62 | 0.533 / 7.933 |
+
+Confusion matrices use true labels on rows and predicted labels on columns, both ordered 0, 1. Every matrix contains 5,004 observations with common class denominators. The dummy's constant score makes AP and ROC-AUC unavailable under the reporting convention. Analytical constant-score values are AP 0.090128 and ROC-AUC 0.5. The five fits took 3.506 s and prediction and scoring took 8.994 s. The evaluator's full wall time was 14.200 s. The completed final session is recorded at 2026-12-05T08:46:19 UTC. Aggregate output hashes are retained locally with the official evidence.
+
+| Model | Initial CV F1 | Selected CV F1 | Test F1 | Test minus selected CV | Absolute difference | Observed test rank |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Dummy | 0.000000 | 0.000000 | 0.000000 | +0.000000 | 0.000000 | 5 |
+| Decision Tree | 0.224142 | 0.288714 | 0.286871 | -0.001844 | 0.001844 | 1 |
+| Logistic Regression | 0.023104 | 0.287984 | 0.270035 | -0.017949 | 0.017949 | 2 |
+| Nearest Centroid | 0.271802 | 0.272295 | 0.246141 | -0.026154 | 0.026154 | 3 |
+| KNN | 0.138418 | 0.173565 | 0.191063 | +0.017499 | 0.017499 | 4 |
+
+The Decision Tree was selected in development at F1 0.288714. The highest observed test F1 was 0.286871 for Decision Tree. The fixed development decision remains the study's selection. Similar development and test scores describe this particular split. The small development difference, extensive fold reuse and uneven search budgets preclude a claim of superiority between model families. The selected tree's test precision was 0.1799 at recall 0.7073, which limits practical use. The task involves a contemporaneous review-based label, listing-level holdout and possible shared hosts.
+
+### Full-training interpretation
+
+The Logistic Regression and Decision Tree were fitted on all 20,016 training rows. The leading absolute logistic coefficients were `categorical__neighbourhood_group_cleansed_Vila Franca De Xira` (-2.2015), `categorical__property_type_Private room in hostel` (-2.1491), `categorical__property_type_Private room in serviced apartment` (-2.0034). Interpret numeric coefficients per standardized unit after imputation. Category coefficients apply to the particular indicator representation. Joint associations and regularization affect signs and sizes.
+
+The selected tree had depth 8 and 131 leaves. Its leading impurity importances were `numeric__amenities_count` (0.6314), `numeric__minimum_nights` (0.1064), `numeric__maximum_nights` (0.1030). The upper rule summary starts with `numeric__amenities_count <= 37.50`. Split opportunities and correlated predictors can influence this ranking. Interpret the coefficients and tree rules as fitted predictive associations.
+
+The aggregate summary, class distribution, confusion matrices, development comparison, interpretation, figures, exact manifest reference and execution receipt are under the ignored `results/level-008/` directory.
